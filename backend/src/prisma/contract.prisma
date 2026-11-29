@@ -1,0 +1,183 @@
+// use prisma-8
+
+enum Role {
+  @@type("pg/text@1")
+  reporter   = "reporter"
+  staff      = "staff"
+  technician = "technician"
+  unit_head  = "unit_head"
+}
+
+enum Affiliation {
+  @@type("pg/text@1")
+  student  = "student"
+  lecturer = "lecturer"
+}
+
+enum ComplaintStatus {
+  @@type("pg/text@1")
+  submitted   = "submitted"
+  assigned    = "assigned"
+  in_progress = "in_progress"
+  resolved    = "resolved"
+  closed      = "closed"
+}
+
+enum Priority {
+  @@type("pg/text@1")
+  low    = "low"
+  medium = "medium"
+  high   = "high"
+  urgent = "urgent"
+}
+
+enum EventType {
+  @@type("pg/text@1")
+  submitted        = "submitted"
+  assigned         = "assigned"
+  priority_changed = "priority_changed"
+  status_changed   = "status_changed"
+  note_added       = "note_added"
+  closed           = "closed"
+}
+
+model User {
+  id           Uuid         @id @onCreate(uuid())
+  fullName     String       @map("full_name")
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  role         Role
+  affiliation  Affiliation?
+  jobTitle     String?      @map("job_title")
+  isActive     Boolean      @default(true) @map("is_active")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  lastLoginAt  DateTime?    @map("last_login_at")
+
+  technicianProfile TechnicianProfile?
+  reported          Complaint[] @relation("Reporter")
+  assignedTasks     Complaint[] @relation("Technician")
+  triaged           Complaint[] @relation("AssignedBy")
+  closed            Complaint[] @relation("ClosedBy")
+  events            ComplaintEvent[]
+  attachments       ComplaintAttachment[]
+
+  @@map("users")
+}
+
+model TechnicianProfile {
+  userId     Uuid       @id @map("user_id")
+  specialty  String
+  categoryId Int?       @map("default_category_id")
+  user       User      @relation(fields: [userId], references: [id])
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  @@map("technician_profiles")
+}
+
+model Category {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  icon      String?
+  slaHours  Int?   @map("sla_hours")
+
+  complaints Complaint[]
+  technicians TechnicianProfile[]
+
+  @@map("categories")
+}
+
+model Building {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  rooms Room[]
+  complaints Complaint[]
+
+  @@map("buildings")
+}
+
+model Room {
+  id         Int    @id @default(autoincrement())
+  buildingId Int    @map("building_id")
+  name       String
+  building   Building @relation(fields: [buildingId], references: [id])
+  complaints Complaint[]
+
+  @@unique([buildingId, name])
+  @@map("rooms")
+}
+
+model Complaint {
+  id                   Uuid            @id @onCreate(uuid())
+  ticketNo             String          @unique @map("ticket_no")
+  reporterId           Uuid            @map("reporter_id")
+  categoryId           Int             @map("category_id")
+  buildingId           Int             @map("building_id")
+  roomId               Int?            @map("room_id")
+  roomLabel            String?         @map("room_label")
+  title                String
+  description          String
+  status               ComplaintStatus @default(submitted)
+  priority             Priority?
+  assignedTechnicianId Uuid?           @map("assigned_technician_id")
+  assignedById         Uuid?           @map("assigned_by_id")
+  resolutionNote       String?         @map("resolution_note")
+  verificationNote     String?         @map("verification_note")
+  closedById           Uuid?           @map("closed_by_id")
+  createdAt            DateTime        @default(now()) @map("created_at")
+  assignedAt           DateTime?       @map("assigned_at")
+  startedAt            DateTime?       @map("started_at")
+  resolvedAt           DateTime?       @map("resolved_at")
+  closedAt             DateTime?       @map("closed_at")
+  updatedAt            temporal.UpdatedAt @map("updated_at")
+
+  reporter   User      @relation("Reporter", fields: [reporterId], references: [id])
+  technician User?     @relation("Technician", fields: [assignedTechnicianId], references: [id])
+  assignedBy User?     @relation("AssignedBy", fields: [assignedById], references: [id])
+  closedBy   User?     @relation("ClosedBy", fields: [closedById], references: [id])
+  category   Category  @relation(fields: [categoryId], references: [id])
+  building   Building  @relation(fields: [buildingId], references: [id])
+  room       Room?     @relation(fields: [roomId], references: [id])
+
+  attachments ComplaintAttachment[]
+  events      ComplaintEvent[]
+
+  @@index([status])
+  @@index([assignedTechnicianId, status])
+  @@index([reporterId])
+  @@index([categoryId, status])
+  @@index([createdAt])
+  @@map("complaints")
+}
+
+model ComplaintAttachment {
+  id            Uuid     @id @onCreate(uuid())
+  complaintId   Uuid     @map("complaint_id")
+  fileName      String   @map("file_name")
+  fileUrl       String   @map("file_url")
+  mimeType      String   @map("mime_type")
+  fileSizeBytes Int      @map("file_size_bytes")
+  uploadedById  Uuid     @map("uploaded_by_id")
+  uploadedAt    DateTime @default(now()) @map("uploaded_at")
+
+  complaint  Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  uploadedBy User      @relation(fields: [uploadedById], references: [id])
+
+  @@map("complaint_attachments")
+}
+
+model ComplaintEvent {
+  id          Uuid             @id @onCreate(uuid())
+  complaintId Uuid             @map("complaint_id")
+  eventType   EventType        @map("event_type")
+  fromStatus  ComplaintStatus? @map("from_status")
+  toStatus    ComplaintStatus? @map("to_status")
+  actorId     Uuid             @map("actor_id")
+  note        String?
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  actor     User      @relation(fields: [actorId], references: [id])
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_events")
+}
