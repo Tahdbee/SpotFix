@@ -1,6 +1,57 @@
-const roles = ["Reporter", "Staff", "Technician", "Unit Head"];
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+
+const roles = ["Reporter", "Technician", "Unit Head"];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 export function LoginCard() {
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.get("email"),
+          password: formData.get("password"),
+        }),
+      });
+      const result: unknown = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        setError(
+          isRecord(result) && typeof result.error === "string"
+            ? result.error
+            : "Unable to sign in right now. Please try again.",
+        );
+        return;
+      }
+
+      if (!isRecord(result) || typeof result.redirectTo !== "string") {
+        setError("Unable to sign in right now. Please try again.");
+        return;
+      }
+
+      window.location.assign(result.redirectTo);
+    } catch {
+      setError("Could not reach SpotFix. Check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="auth-card">
       <h2 id="signin-title">
@@ -11,39 +62,54 @@ export function LoginCard() {
         issues.
       </p>
 
-      <div className="auth-fields">
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="name@student.president.ac.id"
-        />
+      <form method="post" onSubmit={handleSubmit}>
+        <div className="auth-fields">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={254}
+            required
+            placeholder="name@student.president.ac.id"
+          />
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          placeholder="Password"
-        />
-      </div>
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            maxLength={1024}
+            required
+            placeholder="Password"
+          />
+        </div>
 
-      <button className="forgot-button" type="button">
-        Forgot password?
-      </button>
-      <button className="signin-button" type="button">
-        Sign in to SpotFix
-      </button>
+        <div className="auth-secondary-actions">
+          <Link className="auth-secondary-link" href="/register">
+            Register?
+          </Link>
+        </div>
+        {error ? (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button className="signin-button" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Signing in..." : "Sign in to SpotFix"}
+        </button>
+      </form>
 
       <div className="role-preview">
         <p>Quick role preview (UAT)</p>
         <div className="role-list" aria-label="Example user roles">
-          {roles.map((role, index) => (
+          {roles.map((role) => (
             <span
-              className={`role-chip${index === 0 ? " active" : ""}`}
+              className={`role-chip${role === "Reporter" ? " active" : ""}`}
               key={role}
             >
               {role}

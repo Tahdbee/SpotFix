@@ -17,7 +17,22 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) for the visual-only login page, or [http://localhost:3000/register](http://localhost:3000/register) for the visual-only registration page. Authentication is not implemented, and these pages are not connected to the backend yet.
+Before starting the frontend, create `frontend/.env.local` with the `DATABASE_URL` from `backend/.env` and a private session secret:
+
+```env
+DATABASE_URL=<copy the value from backend/.env>
+AUTH_SECRET=<paste a newly generated secret>
+```
+
+Generate a secret with:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+Keep `.env.local` private; it is ignored by Git. Set `DATABASE_URL` and `AUTH_SECRET` as environment variables in Vercel as well. Do not use a localhost database URL in the Vercel deployment.
+
+Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) to sign in. Login checks active users in the PostgreSQL `users` table and redirects reporters to `/student`, technicians to `/technician`, and unit heads to `/unit-head`. Registration creates active Reporter accounts in that table, hashes passwords, and signs the new account in. Sessions use an HTTP-only signed cookie. The Unit Head account must be provisioned directly in the deployed database; Unit Head-managed technician account creation is planned but not implemented yet. The reporter dashboard remains a static preview, and technician/unit-head pages are placeholders; ticket access, submission, and status updates are not implemented yet.
 
 To deploy the frontend to Vercel, set the project's Root Directory to `frontend`. Use the default Next.js build settings.
 
@@ -28,7 +43,7 @@ To deploy the frontend to Vercel, set the project's Root Directory to `frontend`
 On the first run, start the PostgreSQL 16 container:
 
 ```powershell
-docker run --name spotfix-postgres -e POSTGRES_USER=spotfix_admin -e POSTGRES_PASSWORD=ISPM_GROUP_3 -e POSTGRES_DB=spotfix -p 5432:5432 -v spotfix_pgdata:/var/lib/postgresql/data -d postgres:16
+docker run --name spotfix-postgres -e POSTGRES_USER=spotfix_admin -e POSTGRES_PASSWORD=replace-with-local-password -e POSTGRES_DB=spotfix -p 5432:5432 -v spotfix_pgdata:/var/lib/postgresql/data -d postgres:16
 ```
 
 The named volume keeps database files when the container stops. On later runs, start the existing container instead:
@@ -37,7 +52,7 @@ The named volume keeps database files when the container stops. On later runs, s
 docker start spotfix-postgres
 ```
 
-The example credentials are for local development only. Do not reuse them in production.
+Before running the Docker command, replace `replace-with-local-password` with a password you choose for local development. Use that same password in `backend/.env`; that file is gitignored and is where your real local database credentials belong. Never commit the real password or reuse local credentials in production.
 
 ### 2. Install backend dependencies and configure the connection
 
@@ -54,7 +69,7 @@ On first setup only, create `.env` from the example if it does not already exist
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-The example connection URL matches the Docker command above. If you changed the username, password, database, or host port, update `DATABASE_URL` in `backend/.env` to match. Do not overwrite an existing `.env`.
+The example connection URL uses the same neutral password placeholder as the Docker command. Replace it in your local `backend/.env` with the password you chose above. If you changed the username, password, database, or host port, update `DATABASE_URL` to match. Do not put real credentials in `.env.example` or overwrite an existing `.env`.
 
 ### 3. Apply the database migration
 
@@ -83,4 +98,4 @@ Replace `describe-your-change` with a short name for the schema change. Review t
 
 ## Application status
 
-The frontend has static login and registration screens, but no authentication behavior. The backend currently contains the database/Prisma scaffold, but does not yet have an API server, login endpoints, seed data, or a development start script. The frontend and backend are not connected yet.
+The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration. Ticket APIs, password reset, and the role dashboards are still to be implemented.

@@ -493,34 +493,6 @@ button {
   font-size: 7px;
 }
 
-.register-fields .recognized-email {
-  border-color: #0870ae;
-  box-shadow: 0 0 0 1px rgb(8 112 174 / 12%);
-}
-
-.register-email-note {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 2px 0 4px;
-  color: #647d70;
-  font-size: 6px;
-  line-height: 1.35;
-}
-
-.register-email-note span {
-  display: grid;
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  place-items: center;
-  border-radius: 50%;
-  background: #188a57;
-  color: #fff;
-  font-size: 5px;
-  font-weight: 800;
-}
-
 .password-label-row {
   display: flex;
   align-items: center;
@@ -588,14 +560,20 @@ button {
   text-decoration: underline;
 }
 
-.forgot-button {
-  display: block;
-  margin: 4px 0 7px auto;
-  padding: 0;
-  border: 0;
-  background: none;
+.auth-secondary-actions {
+  display: flex;
+  align-items: center;
+  margin: 4px 0 7px;
+}
+
+.auth-secondary-link {
   color: #314761;
   font-size: 7px;
+  text-decoration: none;
+}
+
+.auth-secondary-link:hover {
+  text-decoration: underline;
 }
 
 .signin-button {
@@ -613,13 +591,29 @@ button {
     box-shadow 150ms ease;
 }
 
+.signin-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.auth-error {
+  margin: 0 0 7px;
+  padding: 8px 10px;
+  border: 1px solid #f0c5c5;
+  border-radius: 8px;
+  background: #fff3f3;
+  color: #a33232;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
 .signin-button:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 15px rgb(0 79 131 / 28%);
 }
 
 .signin-button:focus-visible,
-.forgot-button:focus-visible {
+.auth-secondary-link:focus-visible {
   outline: 3px solid rgb(65 153 197 / 32%);
   outline-offset: 3px;
 }
@@ -667,6 +661,59 @@ button {
   color: #fff;
 }
 
+.role-home {
+  display: flex;
+  width: min(100%, 1500px);
+  min-height: 100svh;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 18px 34px 20px;
+}
+
+.role-home-header {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 84%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 5px 16px rgb(33 82 110 / 5%);
+}
+
+.role-home-header form {
+  margin: 0;
+}
+
+.role-logout-button {
+  min-height: 28px;
+  padding: 0 13px;
+  border: 1px solid #dfeaf0;
+  border-radius: 999px;
+  background: #fff;
+  color: #183453;
+  font-size: 12px;
+}
+
+.role-home-card {
+  width: min(100%, 680px);
+  margin: auto;
+  padding: 32px;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: var(--panel-shadow);
+  text-align: center;
+}
+
+.role-home-card h1 {
+  margin: 0;
+  color: #15233b;
+  font-size: clamp(26px, 5vw, 36px);
+  letter-spacing: -0.045em;
+}
+
 @media (max-width: 680px) {
   .page-shell {
     padding: 14px 16px 24px;
@@ -708,6 +755,14 @@ button {
     padding: 25px 22px 21px;
   }
 
+  .role-home {
+    padding: 14px 16px 24px;
+  }
+
+  .role-home-card {
+    padding: 24px 20px;
+  }
+
   .register-card {
     padding: 25px 22px 21px;
     transform: none;
@@ -722,7 +777,7 @@ button {
   }
 
   .auth-fields label,
-  .forgot-button,
+  .auth-secondary-link,
   .role-preview p {
     font-size: 9px;
   }
@@ -741,7 +796,6 @@ button {
     font-size: 8px;
   }
 
-  .register-email-note,
   .register-role-note,
   .register-role-note .role-chip,
   .register-footer,

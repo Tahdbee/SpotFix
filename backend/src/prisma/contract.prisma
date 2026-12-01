@@ -3,7 +3,6 @@
 enum Role {
   @@type("pg/text@1")
   reporter   = "reporter"
-  staff      = "staff"
   technician = "technician"
   unit_head  = "unit_head"
 }

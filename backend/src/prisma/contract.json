@@ -137,10 +137,6 @@
                 "value": "reporter"
               },
               {
-                "name": "staff",
-                "value": "staff"
-              },
-              {
                 "name": "technician",
                 "value": "technician"
               },
@@ -2267,8 +2263,8 @@
                   "prefix": "users_affiliation_check"
                 },
                 {
-                  "expression": "\"role\" IN ('reporter', 'staff', 'technician', 'unit_head')",
-                  "name": "users_role_check_2bc2d566",
+                  "expression": "\"role\" IN ('reporter', 'technician', 'unit_head')",
+                  "name": "users_role_check_57617734",
                   "prefix": "users_role_check"
                 }
               ],
@@ -2408,7 +2404,6 @@
               "kind": "valueSet",
               "values": [
                 "reporter",
-                "staff",
                 "technician",
                 "unit_head"
               ]
@@ -2419,7 +2414,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4a04b71de1d70f0a8be4618a6a6fa0c083926b21f4f594970925eb0505c8e332"
+    "storageHash": "94f4abaa98dd116051968a131ee1ac8a776b069ac9bd05731201aece8bf78562"
   },
   "execution": {
     "executionHash": "09e51a67113df376751006512113586963c751331620d5e98984cb05e97c8f8c",

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4a04b71de1d70f0a8be4618a6a6fa0c083926b21f4f594970925eb0505c8e332'>;
+  StorageHashBase<'94f4abaa98dd116051968a131ee1ac8a776b069ac9bd05731201aece8bf78562'>;
 export type ExecutionHash =
   ExecutionHashBase<'09e51a67113df376751006512113586963c751331620d5e98984cb05e97c8f8c'>;
 export type ProfileHash =
@@ -315,8 +315,8 @@ type FieldTypeOverrides = {
           readonly input: 'student' | 'lecturer';
         };
         readonly role: {
-          readonly output: 'reporter' | 'staff' | 'technician' | 'unit_head';
-          readonly input: 'reporter' | 'staff' | 'technician' | 'unit_head';
+          readonly output: 'reporter' | 'technician' | 'unit_head';
+          readonly input: 'reporter' | 'technician' | 'unit_head';
         };
       };
     };
@@ -382,8 +382,8 @@ type ColumnTypeOverrides = {
         readonly input: 'student' | 'lecturer';
       };
       readonly role: {
-        readonly output: 'reporter' | 'staff' | 'technician' | 'unit_head';
-        readonly input: 'reporter' | 'staff' | 'technician' | 'unit_head';
+        readonly output: 'reporter' | 'technician' | 'unit_head';
+        readonly input: 'reporter' | 'technician' | 'unit_head';
       };
     };
   };
@@ -1342,7 +1342,7 @@ type ContractBase = Omit<
             };
             readonly Role: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['reporter', 'staff', 'technician', 'unit_head'];
+              readonly values: readonly ['reporter', 'technician', 'unit_head'];
             };
           };
         };
@@ -2155,7 +2155,6 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'reporter'; readonly value: 'reporter' },
-              { readonly name: 'staff'; readonly value: 'staff' },
               { readonly name: 'technician'; readonly value: 'technician' },
               { readonly name: 'unit_head'; readonly value: 'unit_head' },
             ];
@@ -2189,7 +2188,6 @@ type ContractBase = Omit<
           ];
           readonly Role: readonly [
             { readonly name: 'reporter'; readonly value: 'reporter' },
-            { readonly name: 'staff'; readonly value: 'staff' },
             { readonly name: 'technician'; readonly value: 'technician' },
             { readonly name: 'unit_head'; readonly value: 'unit_head' },
           ];
