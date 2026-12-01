@@ -1,11 +1,25 @@
 # SpotFix
 
-SpotFix is a web application. The backend currently contains the Prisma 8 and PostgreSQL setup.
+SpotFix is a web application. The `frontend/` directory contains the Next.js app, and `backend/` contains the Prisma 8 and PostgreSQL setup.
 
 ## Prerequisites
 
 - Docker Desktop
 - Node.js 22.18+ within the 22.x line, 24.11+ within the 24.x line, or 26+, and npm. The installed Prisma 8 CLI does not support Node.js 20, 23, or 25.
+
+## Run the frontend locally
+
+From the repository root:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) for the visual-only login page, or [http://localhost:3000/register](http://localhost:3000/register) for the visual-only registration page. Authentication is not implemented, and these pages are not connected to the backend yet.
+
+To deploy the frontend to Vercel, set the project's Root Directory to `frontend`. Use the default Next.js build settings.
 
 ## Run the backend database locally
 
@@ -69,4 +83,4 @@ Replace `describe-your-change` with a short name for the schema change. Review t
 
 ## Application status
 
-The backend currently contains the database/Prisma scaffold, but does not yet have an API server, login endpoints, seed data, or a development start script. These steps prepare the local database; they do not start a web server.
+The frontend has static login and registration screens, but no authentication behavior. The backend currently contains the database/Prisma scaffold, but does not yet have an API server, login endpoints, seed data, or a development start script. The frontend and backend are not connected yet.
