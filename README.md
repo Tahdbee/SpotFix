@@ -32,7 +32,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 Keep `.env.local` private; it is ignored by Git. Set `DATABASE_URL` and `AUTH_SECRET` as environment variables in Vercel as well. Do not use a localhost database URL in the Vercel deployment.
 
-Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) to sign in. Login checks active users in the PostgreSQL `users` table and redirects reporters to `/student`, technicians to `/technician`, and unit heads to `/unit-head`. Registration creates active Reporter accounts in that table, hashes passwords, and signs the new account in. Sessions use an HTTP-only signed cookie. The Unit Head account must be provisioned directly in the deployed database; Unit Head-managed technician account creation is planned but not implemented yet. The reporter dashboard remains a static preview, and technician/unit-head pages are placeholders; ticket access, submission, and status updates are not implemented yet.
+Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) to sign in. Login checks active users in the PostgreSQL `users` table and redirects reporters to `/student`, technicians to `/technician`, and unit heads to `/unit-head`. Registration creates active Reporter accounts in that table, hashes passwords, and signs the new account in. Sessions use an HTTP-only signed cookie. The Unit Head account must be provisioned directly in the deployed database; Unit Head-managed technician account creation is planned but not implemented yet. The reporter dashboard shows complaints and status updates belonging to the signed-in reporter; reporters can open each complaint to view its description and status history. Technician/unit-head pages are placeholders. Reporters can submit facility complaints from `/student/submit`; submitted records receive a unique ticket number, initial status, and history event. Technician/unit-head status management is not implemented yet.
 
 To deploy the frontend to Vercel, set the project's Root Directory to `frontend`. Use the default Next.js build settings.
 
@@ -98,4 +98,4 @@ Replace `describe-your-change` with a short name for the schema change. Review t
 
 ## Application status
 
-The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration. Ticket APIs, password reset, and the role dashboards are still to be implemented.
+The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration, plus reporter complaint submission and listing. Password reset, technician/unit-head status management, and their dashboards are still to be implemented.
