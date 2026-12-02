@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { PoolClient } from "pg";
 import { authorizeApiRequest, getDatabasePool } from "@/lib/auth";
 import { defaultComplaintCategories } from "@/lib/complaint-categories";
+import { listUnitHeadComplaints } from "@/lib/unit-head-complaints";
 
 type ComplaintRequestBody = {
   category: string;
@@ -35,6 +36,27 @@ function invalidBodyResponse() {
     },
     { status: 400 },
   );
+}
+
+export async function GET(request: NextRequest) {
+  const authorization = await authorizeApiRequest(request, ["unit_head"]);
+  if (authorization.response) {
+    return authorization.response;
+  }
+
+  try {
+    const complaints = await listUnitHeadComplaints();
+    return NextResponse.json(
+      { complaints },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("Could not load campus complaints.", error);
+    return NextResponse.json(
+      { error: "Unable to load complaints right now. Please try again." },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(request: NextRequest) {

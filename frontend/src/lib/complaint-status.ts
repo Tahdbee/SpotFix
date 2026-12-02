@@ -12,6 +12,14 @@ export type ComplaintStatusCode =
   | "resolved"
   | "closed";
 
+export const complaintStatusSteps: readonly ComplaintStatusCode[] = [
+  "submitted",
+  "assigned",
+  "in_progress",
+  "resolved",
+  "closed",
+];
+
 export const complaintStatusLabels: Record<
   ComplaintStatusCode,
   ComplaintStatus

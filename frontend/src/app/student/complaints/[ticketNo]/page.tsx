@@ -6,6 +6,7 @@ import type { QueryResultRow } from "pg";
 import { LogoutForm } from "@/components/logout-form";
 import { getDatabasePool, requirePageRole } from "@/lib/auth";
 import {
+  complaintStatusSteps,
   complaintStatusClasses,
   complaintStatusLabels,
   type ComplaintStatusCode,
@@ -37,14 +38,6 @@ type ComplaintEventRow = QueryResultRow & {
   actor: string;
   note: string | null;
 };
-
-const complaintStatusSteps: ComplaintStatusCode[] = [
-  "submitted",
-  "assigned",
-  "in_progress",
-  "resolved",
-  "closed",
-];
 
 function formatDate(date: Date) {
   return date.toLocaleString("en-US", {

@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { UnitHeadComplaintList } from "@/components/unit-head-complaint-list";
+import { UnitHeadHeader } from "@/components/unit-head-header";
 import { requirePageRole } from "@/lib/auth";
-import { RoleLanding } from "@/components/role-landing";
+import {
+  getUnitHeadProfile,
+  listUnitHeadComplaints,
+} from "@/lib/unit-head-complaints";
 
 export const metadata: Metadata = {
-  title: "Unit Head | SpotFix",
+  title: "All Complaints | SpotFix",
+  description: "Review facility complaints from across campus.",
 };
 
 export default function UnitHeadPage() {
   return (
     <Suspense
       fallback={
-        <main className="role-home" aria-busy="true">
-          Checking your session…
+        <main className="unit-head-page" aria-busy="true">
+          Loading campus complaints…
         </main>
       }
     >
@@ -22,7 +28,31 @@ export default function UnitHeadPage() {
 }
 
 async function ProtectedUnitHeadPage() {
-  await requirePageRole("unit_head");
+  const session = await requirePageRole("unit_head");
+  const [complaints, profile] = await Promise.all([
+    listUnitHeadComplaints(),
+    getUnitHeadProfile(session.userId),
+  ]);
 
-  return <RoleLanding roleLabel="Head" />;
+  return (
+    <main className="unit-head-page">
+      <UnitHeadHeader
+        complaintCount={complaints.length}
+        fullName={profile.fullName}
+      />
+
+      <section className="unit-head-content">
+        <div className="unit-head-page-heading">
+          <div>
+            <p className="unit-head-eyebrow">Facilities administration</p>
+            <h1>
+              Facility complaints <em>queue</em>
+            </h1>
+            <p>Every report from every building, tracked in one place.</p>
+          </div>
+        </div>
+        <UnitHeadComplaintList complaints={complaints} />
+      </section>
+    </main>
+  );
 }
