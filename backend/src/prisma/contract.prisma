@@ -178,5 +178,5 @@ model ComplaintEvent {
   actor     User      @relation(fields: [actorId], references: [id])
 
   @@index([complaintId, createdAt])
-  @@map("complaint_events")
+  @@map("status_history")
 }

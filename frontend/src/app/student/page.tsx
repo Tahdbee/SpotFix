@@ -57,7 +57,13 @@ function formatTimeAgo(date: Date) {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-export default function StudentDashboardPage() {
+type StudentDashboardPageProps = {
+  searchParams: Promise<{ submitted?: string | string[] }>;
+};
+
+export default function StudentDashboardPage({
+  searchParams,
+}: StudentDashboardPageProps) {
   return (
     <Suspense
       fallback={
@@ -66,12 +72,19 @@ export default function StudentDashboardPage() {
         </main>
       }
     >
-      <ProtectedStudentDashboard />
+      <ProtectedStudentDashboard searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ProtectedStudentDashboard() {
+async function ProtectedStudentDashboard({
+  searchParams,
+}: StudentDashboardPageProps) {
+  const { submitted } = await searchParams;
+  const submittedTicketNo =
+    typeof submitted === "string" && /^CMP-\d{4}-\d{4,}$/.test(submitted)
+      ? submitted
+      : undefined;
   const session = await requirePageRole("reporter");
   const pool = getDatabasePool();
   const [profileResult, complaintsResult, latestUpdateResult] =
@@ -104,7 +117,7 @@ async function ProtectedStudentDashboard() {
            c.ticket_no AS "ticketNo",
            events.to_status AS status,
            events.created_at AS "createdAt"
-         FROM complaint_events AS events
+         FROM status_history AS events
          JOIN complaints AS c ON c.id = events.complaint_id
          WHERE c.reporter_id = $1
            AND events.event_type <> 'submitted'
@@ -205,6 +218,13 @@ async function ProtectedStudentDashboard() {
         <h1 className="student-dashboard-title" id="dashboard-title">
           Your campus reports, <em>live</em> in one place
         </h1>
+        {submittedTicketNo && (
+          <p className="student-submission-confirmation" role="status">
+            <span aria-hidden="true">✓</span>
+            Complaint <strong>{submittedTicketNo}</strong> submitted
+            successfully.
+          </p>
+        )}
 
         <section className="student-summary-grid" aria-label="Complaint summary">
           <article className="student-summary-card student-active-card">

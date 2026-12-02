@@ -16,16 +16,16 @@
       "model": "ComplaintAttachment",
       "namespace": "public"
     },
-    "complaint_events": {
-      "model": "ComplaintEvent",
-      "namespace": "public"
-    },
     "complaints": {
       "model": "Complaint",
       "namespace": "public"
     },
     "rooms": {
       "model": "Room",
+      "namespace": "public"
+    },
+    "status_history": {
+      "model": "ComplaintEvent",
       "namespace": "public"
     },
     "technician_profiles": {
@@ -965,7 +965,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "complaint_events"
+              "table": "status_history"
             }
           },
           "Room": {
@@ -1550,166 +1550,6 @@
               },
               "uniques": []
             },
-            "complaint_events": {
-              "checks": [
-                {
-                  "expression": "\"event_type\" IN ('submitted', 'assigned', 'priority_changed', 'status_changed', 'note_added', 'closed')",
-                  "name": "complaint_events_event_type_check_4b39e329",
-                  "prefix": "complaint_events_event_type_check"
-                },
-                {
-                  "expression": "\"from_status\" IN ('submitted', 'assigned', 'in_progress', 'resolved', 'closed')",
-                  "name": "complaint_events_from_status_check_152828bb",
-                  "prefix": "complaint_events_from_status_check"
-                },
-                {
-                  "expression": "\"to_status\" IN ('submitted', 'assigned', 'in_progress', 'resolved', 'closed')",
-                  "name": "complaint_events_to_status_check_080735e3",
-                  "prefix": "complaint_events_to_status_check"
-                }
-              ],
-              "columns": {
-                "actor_id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "complaint_id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "created_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "event_type": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "EventType",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "from_status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "ComplaintStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "note": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "to_status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "ComplaintStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "complaint_events_complaint_id_idx_6698401d"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "complaint_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "complaint_events"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "complaints"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "complaint_events_actor_id_idx_69a2164d"
-                  },
-                  "source": {
-                    "columns": [
-                      "actor_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "complaint_events"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "users"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "actor_id"
-                  ],
-                  "name": "complaint_events_actor_id_idx_69a2164d",
-                  "prefix": "complaint_events_actor_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "complaint_id",
-                    "created_at"
-                  ],
-                  "name": "complaint_events_complaint_id_created_at_idx_1c65234f",
-                  "prefix": "complaint_events_complaint_id_created_at_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "complaint_id"
-                  ],
-                  "name": "complaint_events_complaint_id_idx_6698401d",
-                  "prefix": "complaint_events_complaint_id_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
             "complaints": {
               "checks": [
                 {
@@ -2180,6 +2020,166 @@
                 }
               ]
             },
+            "status_history": {
+              "checks": [
+                {
+                  "expression": "\"event_type\" IN ('submitted', 'assigned', 'priority_changed', 'status_changed', 'note_added', 'closed')",
+                  "name": "status_history_event_type_check_4b39e329",
+                  "prefix": "status_history_event_type_check"
+                },
+                {
+                  "expression": "\"from_status\" IN ('submitted', 'assigned', 'in_progress', 'resolved', 'closed')",
+                  "name": "status_history_from_status_check_152828bb",
+                  "prefix": "status_history_from_status_check"
+                },
+                {
+                  "expression": "\"to_status\" IN ('submitted', 'assigned', 'in_progress', 'resolved', 'closed')",
+                  "name": "status_history_to_status_check_080735e3",
+                  "prefix": "status_history_to_status_check"
+                }
+              ],
+              "columns": {
+                "actor_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "complaint_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "event_type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EventType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "from_status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ComplaintStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "to_status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ComplaintStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "status_history_complaint_id_idx_6698401d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "complaint_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "status_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "complaints"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "status_history_actor_id_idx_69a2164d"
+                  },
+                  "source": {
+                    "columns": [
+                      "actor_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "status_history"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actor_id"
+                  ],
+                  "name": "status_history_actor_id_idx_69a2164d",
+                  "prefix": "status_history_actor_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "complaint_id",
+                    "created_at"
+                  ],
+                  "name": "status_history_complaint_id_created_at_idx_1c65234f",
+                  "prefix": "status_history_complaint_id_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "complaint_id"
+                  ],
+                  "name": "status_history_complaint_id_idx_6698401d",
+                  "prefix": "status_history_complaint_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "technician_profiles": {
               "columns": {
                 "default_category_id": {
@@ -2414,10 +2414,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "94f4abaa98dd116051968a131ee1ac8a776b069ac9bd05731201aece8bf78562"
+    "storageHash": "8c80143819495f3800c8acc68b6b551b2fefffbf2157b1105b3d14eba46f6eb2"
   },
   "execution": {
-    "executionHash": "09e51a67113df376751006512113586963c751331620d5e98984cb05e97c8f8c",
+    "executionHash": "c5e05bf8617cb9e355a2714af5a6c576037193551e3beaf52effd801e7d83fbf",
     "mutations": {
       "defaults": [
         {
@@ -2427,17 +2427,6 @@
           },
           "ref": {
             "entry": "complaint_attachments",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "complaint_events",
             "field": "id",
             "namespace": "public"
           }
@@ -2471,6 +2460,17 @@
           "ref": {
             "entry": "complaints",
             "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "status_history",
+            "field": "id",
             "namespace": "public"
           }
         },

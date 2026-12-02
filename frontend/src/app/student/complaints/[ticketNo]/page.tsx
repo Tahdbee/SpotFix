@@ -38,6 +38,14 @@ type ComplaintEventRow = QueryResultRow & {
   note: string | null;
 };
 
+const complaintStatusSteps: ComplaintStatusCode[] = [
+  "submitted",
+  "assigned",
+  "in_progress",
+  "resolved",
+  "closed",
+];
+
 function formatDate(date: Date) {
   return date.toLocaleString("en-US", {
     month: "short",
@@ -105,6 +113,7 @@ async function ProtectedComplaintDetail({
   );
   const complaint = complaintResult.rows[0];
   if (!complaint) notFound();
+  const currentStatusIndex = complaintStatusSteps.indexOf(complaint.status);
 
   const eventsResult = await pool.query<ComplaintEventRow>(
     `SELECT
@@ -114,7 +123,7 @@ async function ProtectedComplaintDetail({
        events.created_at AS "createdAt",
        users.full_name AS actor,
        events.note
-     FROM complaint_events AS events
+     FROM status_history AS events
      JOIN users ON users.id = events.actor_id
      WHERE events.complaint_id = $1
      ORDER BY events.created_at ASC`,
@@ -247,6 +256,36 @@ async function ProtectedComplaintDetail({
               No status updates have been recorded yet.
             </p>
           )}
+        </section>
+
+        <section
+          className="complaint-detail-panel complaint-progress-panel"
+          aria-label={`Complaint progress: ${complaintStatusLabels[complaint.status]}`}
+        >
+          <h2>Progress</h2>
+          <ol className="complaint-progress-list">
+            {complaintStatusSteps.map((status, index) => {
+              const isComplete = index < currentStatusIndex;
+              const isCurrent = index === currentStatusIndex;
+
+              return (
+                <li
+                  className={[
+                    "complaint-progress-step",
+                    isComplete ? "is-complete" : "",
+                    isCurrent ? "is-current" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  aria-current={isCurrent ? "step" : undefined}
+                  key={status}
+                >
+                  <span className="complaint-progress-dot" aria-hidden="true" />
+                  <span>{complaintStatusLabels[status]}</span>
+                </li>
+              );
+            })}
+          </ol>
         </section>
       </section>
     </main>

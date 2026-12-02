@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { LogoutForm } from "@/components/logout-form";
 
 type ComplaintFormProps = {
   categories: string[];
   catalogError?: string;
+  reporterName: string;
 };
 
 type FormFields = "category" | "building" | "room" | "description";
@@ -24,6 +26,7 @@ type SubmissionResult = {
 export function ComplaintForm({
   categories,
   catalogError,
+  reporterName,
 }: ComplaintFormProps) {
   const [category, setCategory] = useState("");
   const [building, setBuilding] = useState("");
@@ -31,8 +34,15 @@ export function ComplaintForm({
   const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
-  const [ticketNo, setTicketNo] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+  const initials = reporterName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   function updateField(field: FormFields, value: string) {
     if (field === "category") setCategory(value);
@@ -56,7 +66,6 @@ export function ComplaintForm({
 
     setErrors(nextErrors);
     setMessage("");
-    setTicketNo("");
     if (Object.keys(nextErrors).length > 0) return;
 
     setIsSubmitting(true);
@@ -88,8 +97,9 @@ export function ComplaintForm({
         return;
       }
 
-      setTicketNo(result.complaint.ticketNo);
-      setMessage(`Complaint ${result.complaint.ticketNo} created.`);
+      router.replace(
+        `/student?submitted=${encodeURIComponent(result.complaint.ticketNo)}`,
+      );
     } catch {
       setMessage(
         "We could not reach SpotFix. Check your connection and try again.",
@@ -131,6 +141,15 @@ export function ComplaintForm({
         </nav>
 
         <div className="student-header-actions">
+          <div className="student-profile">
+            <span className="student-profile-avatar" aria-hidden="true">
+              {initials}
+            </span>
+            <span className="student-profile-details">
+              <strong>{reporterName}</strong>
+              <small>Reporter</small>
+            </span>
+          </div>
           <LogoutForm buttonClassName="student-logout-button" />
         </div>
       </header>
@@ -291,13 +310,7 @@ export function ComplaintForm({
               </div>
 
               {message && (
-                <p
-                  className={`complaint-alert ${
-                    ticketNo ? "complaint-success" : "complaint-error"
-                  }`}
-                  role={ticketNo ? "status" : "alert"}
-                >
-                  {ticketNo && <span aria-hidden="true">✓</span>}
+                <p className="complaint-alert complaint-error" role="alert">
                   {message}
                 </p>
               )}
@@ -327,7 +340,7 @@ export function ComplaintForm({
                 </span>
               </div>
               <p className="complaint-preview-ticket">
-                {ticketNo || "CMP-YYYY-0000"}
+                CMP-YYYY-0000
               </p>
               <h2>
                 {description.trim()
@@ -342,11 +355,6 @@ export function ComplaintForm({
               <p className="complaint-preview-category">
                 {category || "Category"}
               </p>
-              {ticketNo && (
-                <Link className="complaint-view-link" href="/student">
-                  View My Complaints <span aria-hidden="true">→</span>
-                </Link>
-              )}
             </section>
 
             <section className="complaint-tips-card">

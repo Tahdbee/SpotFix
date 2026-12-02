@@ -1,0 +1,732 @@
+[
+  {
+    "id": "renameTable.complaint_events",
+    "label": "Rename table \"complaint_events\" to \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"complaint_events\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"complaint_events\""
+        }
+      },
+      {
+        "description": "ensure table \"status_history\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename table \"complaint_events\" to \"status_history\"",
+        "sql": "ALTER TABLE \"public\".\"complaint_events\" RENAME TO \"status_history\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"status_history\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"status_history\""
+        }
+      },
+      {
+        "description": "verify table \"complaint_events\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"complaint_events\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "primaryKey.public.status_history.complaint_events_pkey.rename",
+    "label": "Rename primary key \"complaint_events_pkey\" to \"status_history_pkey\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "status_history_pkey",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"complaint_events_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_pkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaint_events_pkey\" on \"status_history\""
+        }
+      },
+      {
+        "description": "ensure constraint \"status_history_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_pkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"status_history_pkey\" on \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename primary key \"complaint_events_pkey\" to \"status_history_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"status_history\" RENAME CONSTRAINT \"complaint_events_pkey\" TO \"status_history_pkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"status_history_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_pkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"status_history_pkey\" on \"status_history\""
+        }
+      },
+      {
+        "description": "verify constraint \"complaint_events_pkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_pkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaint_events_pkey\" on \"status_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.public.status_history.complaint_events_complaint_id_fkey.rename",
+    "label": "Rename foreign key \"complaint_events_complaint_id_fkey\" to \"status_history_complaint_id_fkey\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "status_history_complaint_id_fkey",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"complaint_events_complaint_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_complaint_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaint_events_complaint_id_fkey\" on \"status_history\""
+        }
+      },
+      {
+        "description": "ensure constraint \"status_history_complaint_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_complaint_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"status_history_complaint_id_fkey\" on \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename foreign key \"complaint_events_complaint_id_fkey\" to \"status_history_complaint_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"status_history\" RENAME CONSTRAINT \"complaint_events_complaint_id_fkey\" TO \"status_history_complaint_id_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"status_history_complaint_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_complaint_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"status_history_complaint_id_fkey\" on \"status_history\""
+        }
+      },
+      {
+        "description": "verify constraint \"complaint_events_complaint_id_fkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_complaint_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaint_events_complaint_id_fkey\" on \"status_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.public.status_history.complaint_events_actor_id_fkey.rename",
+    "label": "Rename foreign key \"complaint_events_actor_id_fkey\" to \"status_history_actor_id_fkey\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "status_history_actor_id_fkey",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"complaint_events_actor_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_actor_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaint_events_actor_id_fkey\" on \"status_history\""
+        }
+      },
+      {
+        "description": "ensure constraint \"status_history_actor_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_actor_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"status_history_actor_id_fkey\" on \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename foreign key \"complaint_events_actor_id_fkey\" to \"status_history_actor_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"status_history\" RENAME CONSTRAINT \"complaint_events_actor_id_fkey\" TO \"status_history_actor_id_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"status_history_actor_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_actor_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"status_history_actor_id_fkey\" on \"status_history\""
+        }
+      },
+      {
+        "description": "verify constraint \"complaint_events_actor_id_fkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_actor_id_fkey",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaint_events_actor_id_fkey\" on \"status_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.public.status_history.complaint_events_actor_id_idx_69a2164d.rename",
+    "label": "Rename index \"complaint_events_actor_id_idx_69a2164d\" to \"status_history_actor_id_idx_69a2164d\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "status_history_actor_id_idx_69a2164d",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"complaint_events_actor_id_idx_69a2164d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events_actor_id_idx_69a2164d\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"complaint_events_actor_id_idx_69a2164d\""
+        }
+      },
+      {
+        "description": "ensure index \"status_history_actor_id_idx_69a2164d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history_actor_id_idx_69a2164d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"status_history_actor_id_idx_69a2164d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename index \"complaint_events_actor_id_idx_69a2164d\" to \"status_history_actor_id_idx_69a2164d\"",
+        "sql": "ALTER INDEX \"public\".\"complaint_events_actor_id_idx_69a2164d\" RENAME TO \"status_history_actor_id_idx_69a2164d\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"status_history_actor_id_idx_69a2164d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history_actor_id_idx_69a2164d\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"status_history_actor_id_idx_69a2164d\""
+        }
+      },
+      {
+        "description": "verify index \"complaint_events_actor_id_idx_69a2164d\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events_actor_id_idx_69a2164d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"complaint_events_actor_id_idx_69a2164d\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.public.status_history.complaint_events_complaint_id_created_at_idx_1c65234f.rename",
+    "label": "Rename index \"complaint_events_complaint_id_created_at_idx_1c65234f\" to \"status_history_complaint_id_created_at_idx_1c65234f\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "status_history_complaint_id_created_at_idx_1c65234f",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"complaint_events_complaint_id_created_at_idx_1c65234f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events_complaint_id_created_at_idx_1c65234f\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"complaint_events_complaint_id_created_at_idx_1c65234f\""
+        }
+      },
+      {
+        "description": "ensure index \"status_history_complaint_id_created_at_idx_1c65234f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history_complaint_id_created_at_idx_1c65234f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"status_history_complaint_id_created_at_idx_1c65234f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename index \"complaint_events_complaint_id_created_at_idx_1c65234f\" to \"status_history_complaint_id_created_at_idx_1c65234f\"",
+        "sql": "ALTER INDEX \"public\".\"complaint_events_complaint_id_created_at_idx_1c65234f\" RENAME TO \"status_history_complaint_id_created_at_idx_1c65234f\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"status_history_complaint_id_created_at_idx_1c65234f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history_complaint_id_created_at_idx_1c65234f\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"status_history_complaint_id_created_at_idx_1c65234f\""
+        }
+      },
+      {
+        "description": "verify index \"complaint_events_complaint_id_created_at_idx_1c65234f\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events_complaint_id_created_at_idx_1c65234f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"complaint_events_complaint_id_created_at_idx_1c65234f\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.public.status_history.complaint_events_complaint_id_idx_6698401d.rename",
+    "label": "Rename index \"complaint_events_complaint_id_idx_6698401d\" to \"status_history_complaint_id_idx_6698401d\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "status_history_complaint_id_idx_6698401d",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"complaint_events_complaint_id_idx_6698401d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events_complaint_id_idx_6698401d\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"complaint_events_complaint_id_idx_6698401d\""
+        }
+      },
+      {
+        "description": "ensure index \"status_history_complaint_id_idx_6698401d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history_complaint_id_idx_6698401d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"status_history_complaint_id_idx_6698401d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename index \"complaint_events_complaint_id_idx_6698401d\" to \"status_history_complaint_id_idx_6698401d\"",
+        "sql": "ALTER INDEX \"public\".\"complaint_events_complaint_id_idx_6698401d\" RENAME TO \"status_history_complaint_id_idx_6698401d\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"status_history_complaint_id_idx_6698401d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"status_history_complaint_id_idx_6698401d\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"status_history_complaint_id_idx_6698401d\""
+        }
+      },
+      {
+        "description": "verify index \"complaint_events_complaint_id_idx_6698401d\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaint_events_complaint_id_idx_6698401d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"complaint_events_complaint_id_idx_6698401d\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.public.status_history.complaint_events_event_type_check_4b39e329.rename",
+    "label": "Rename check constraint \"complaint_events_event_type_check_4b39e329\" to \"status_history_event_type_check_4b39e329\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "status_history_event_type_check_4b39e329",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"complaint_events_event_type_check_4b39e329\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_event_type_check_4b39e329",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaint_events_event_type_check_4b39e329\" on \"status_history\""
+        }
+      },
+      {
+        "description": "ensure constraint \"status_history_event_type_check_4b39e329\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_event_type_check_4b39e329",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"status_history_event_type_check_4b39e329\" on \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename check constraint \"complaint_events_event_type_check_4b39e329\" to \"status_history_event_type_check_4b39e329\"",
+        "sql": "ALTER TABLE \"public\".\"status_history\" RENAME CONSTRAINT \"complaint_events_event_type_check_4b39e329\" TO \"status_history_event_type_check_4b39e329\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"status_history_event_type_check_4b39e329\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_event_type_check_4b39e329",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"status_history_event_type_check_4b39e329\" on \"status_history\""
+        }
+      },
+      {
+        "description": "verify constraint \"complaint_events_event_type_check_4b39e329\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_event_type_check_4b39e329",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaint_events_event_type_check_4b39e329\" on \"status_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.public.status_history.complaint_events_from_status_check_152828bb.rename",
+    "label": "Rename check constraint \"complaint_events_from_status_check_152828bb\" to \"status_history_from_status_check_152828bb\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "status_history_from_status_check_152828bb",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"complaint_events_from_status_check_152828bb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_from_status_check_152828bb",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaint_events_from_status_check_152828bb\" on \"status_history\""
+        }
+      },
+      {
+        "description": "ensure constraint \"status_history_from_status_check_152828bb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_from_status_check_152828bb",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"status_history_from_status_check_152828bb\" on \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename check constraint \"complaint_events_from_status_check_152828bb\" to \"status_history_from_status_check_152828bb\"",
+        "sql": "ALTER TABLE \"public\".\"status_history\" RENAME CONSTRAINT \"complaint_events_from_status_check_152828bb\" TO \"status_history_from_status_check_152828bb\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"status_history_from_status_check_152828bb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_from_status_check_152828bb",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"status_history_from_status_check_152828bb\" on \"status_history\""
+        }
+      },
+      {
+        "description": "verify constraint \"complaint_events_from_status_check_152828bb\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_from_status_check_152828bb",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaint_events_from_status_check_152828bb\" on \"status_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.public.status_history.complaint_events_to_status_check_080735e3.rename",
+    "label": "Rename check constraint \"complaint_events_to_status_check_080735e3\" to \"status_history_to_status_check_080735e3\" on \"status_history\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "status_history_to_status_check_080735e3",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"complaint_events_to_status_check_080735e3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_to_status_check_080735e3",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaint_events_to_status_check_080735e3\" on \"status_history\""
+        }
+      },
+      {
+        "description": "ensure constraint \"status_history_to_status_check_080735e3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_to_status_check_080735e3",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"status_history_to_status_check_080735e3\" on \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename check constraint \"complaint_events_to_status_check_080735e3\" to \"status_history_to_status_check_080735e3\"",
+        "sql": "ALTER TABLE \"public\".\"status_history\" RENAME CONSTRAINT \"complaint_events_to_status_check_080735e3\" TO \"status_history_to_status_check_080735e3\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"status_history_to_status_check_080735e3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "status_history_to_status_check_080735e3",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"status_history_to_status_check_080735e3\" on \"status_history\""
+        }
+      },
+      {
+        "description": "verify constraint \"complaint_events_to_status_check_080735e3\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaint_events_to_status_check_080735e3",
+          "public",
+          "\"public\".\"status_history\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaint_events_to_status_check_080735e3\" on \"status_history\""
+        }
+      }
+    ]
+  }
+]

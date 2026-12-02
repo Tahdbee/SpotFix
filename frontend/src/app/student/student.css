@@ -189,6 +189,35 @@
   font-weight: 400;
 }
 
+.student-submission-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border: 1px solid #b7e7c7;
+  border-radius: 9px;
+  background: #effbf3;
+  color: #247342;
+  font-size: 10px;
+}
+
+.student-submission-confirmation > span {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  place-items: center;
+  border-radius: 50%;
+  background: #d7f0df;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.student-submission-confirmation strong {
+  font-family: var(--font-geist-mono), monospace;
+}
+
 .student-summary-grid {
   display: grid;
   height: 95px;
@@ -728,14 +757,20 @@
   justify-self: center;
 }
 
+.complaint-page .student-current-nav,
+.complaint-page .student-report-button {
+  min-height: 26px;
+  padding-right: 10px;
+  padding-left: 10px;
+  font-size: 8px;
+}
+
 .complaint-page .student-current-nav {
   text-decoration: none;
 }
 
 .complaint-page .student-report-button,
 .complaint-page .student-logout-button {
-  min-height: 26px;
-  font-size: 8px;
   text-decoration: none;
 }
 
@@ -933,23 +968,6 @@
   color: #a33232;
 }
 
-.complaint-success {
-  border-color: #b7e7c7;
-  background: #effbf3;
-  color: #247342;
-}
-
-.complaint-success > span {
-  display: grid;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  place-items: center;
-  border-radius: 50%;
-  background: #ccefd8;
-  font-weight: 800;
-}
-
 .complaint-form-footer {
   display: flex;
   align-items: center;
@@ -1064,17 +1082,6 @@
   background: #eaf5fa;
   color: #38556f;
   font-size: 8px;
-}
-
-.complaint-view-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
-  color: #0067a8;
-  font-size: 9px;
-  font-weight: 700;
-  text-decoration: none;
 }
 
 .complaint-tips-card {
@@ -1335,6 +1342,76 @@
   font-size: 9px;
 }
 
+.complaint-progress-panel {
+  margin-top: 14px;
+}
+
+.complaint-progress-panel h2 {
+  margin-bottom: 20px;
+}
+
+.complaint-progress-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.complaint-progress-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #7b8b9b;
+  font-size: 9px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.complaint-progress-step::before {
+  position: absolute;
+  top: 6px;
+  right: 50%;
+  left: -50%;
+  height: 2px;
+  background: #dce5eb;
+  content: "";
+}
+
+.complaint-progress-step:first-child::before {
+  display: none;
+}
+
+.complaint-progress-step.is-complete::before,
+.complaint-progress-step.is-current::before {
+  background: #208b75;
+}
+
+.complaint-progress-dot {
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd7df;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.complaint-progress-step.is-complete .complaint-progress-dot {
+  border-color: #208b75;
+  background: #208b75;
+}
+
+.complaint-progress-step.is-current {
+  color: #176f65;
+  font-weight: 750;
+}
+
+.complaint-progress-step.is-current .complaint-progress-dot {
+  border-color: #208b75;
+  box-shadow: 0 0 0 3px rgb(32 139 117 / 14%);
+}
+
 @media (max-width: 760px) {
   .complaint-detail-content {
     margin-top: 20px;
@@ -1362,5 +1439,9 @@
   .complaint-history-list li {
     grid-template-columns: minmax(0, 1fr);
     gap: 5px;
+  }
+
+  .complaint-progress-step {
+    font-size: 8px;
   }
 }

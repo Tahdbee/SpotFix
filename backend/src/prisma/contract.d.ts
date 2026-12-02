@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'94f4abaa98dd116051968a131ee1ac8a776b069ac9bd05731201aece8bf78562'>;
+  StorageHashBase<'8c80143819495f3800c8acc68b6b551b2fefffbf2157b1105b3d14eba46f6eb2'>;
 export type ExecutionHash =
-  ExecutionHashBase<'09e51a67113df376751006512113586963c751331620d5e98984cb05e97c8f8c'>;
+  ExecutionHashBase<'c5e05bf8617cb9e355a2714af5a6c576037193551e3beaf52effd801e7d83fbf'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -340,7 +340,17 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
-    readonly complaint_events: {
+    readonly complaints: {
+      readonly priority: {
+        readonly output: 'low' | 'medium' | 'high' | 'urgent';
+        readonly input: 'low' | 'medium' | 'high' | 'urgent';
+      };
+      readonly status: {
+        readonly output: 'submitted' | 'assigned' | 'in_progress' | 'resolved' | 'closed';
+        readonly input: 'submitted' | 'assigned' | 'in_progress' | 'resolved' | 'closed';
+      };
+    };
+    readonly status_history: {
       readonly event_type: {
         readonly output:
           | 'submitted'
@@ -362,16 +372,6 @@ type ColumnTypeOverrides = {
         readonly input: 'submitted' | 'assigned' | 'in_progress' | 'resolved' | 'closed';
       };
       readonly to_status: {
-        readonly output: 'submitted' | 'assigned' | 'in_progress' | 'resolved' | 'closed';
-        readonly input: 'submitted' | 'assigned' | 'in_progress' | 'resolved' | 'closed';
-      };
-    };
-    readonly complaints: {
-      readonly priority: {
-        readonly output: 'low' | 'medium' | 'high' | 'urgent';
-        readonly input: 'low' | 'medium' | 'high' | 'urgent';
-      };
-      readonly status: {
         readonly output: 'submitted' | 'assigned' | 'in_progress' | 'resolved' | 'closed';
         readonly input: 'submitted' | 'assigned' | 'in_progress' | 'resolved' | 'closed';
       };
@@ -712,108 +712,6 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'complaint_attachments';
                     readonly columns: readonly ['uploaded_by_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly complaint_events: {
-              columns: {
-                readonly actor_id: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly complaint_id: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly created_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly event_type: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly from_status: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly note: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly to_status: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'complaint_events_actor_id_idx_69a2164d';
-                  readonly prefix: 'complaint_events_actor_id_idx';
-                  readonly columns: readonly ['actor_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'complaint_events_complaint_id_created_at_idx_1c65234f';
-                  readonly prefix: 'complaint_events_complaint_id_created_at_idx';
-                  readonly columns: readonly ['complaint_id', 'created_at'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'complaint_events_complaint_id_idx_6698401d';
-                  readonly prefix: 'complaint_events_complaint_id_idx';
-                  readonly columns: readonly ['complaint_id'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'complaint_events';
-                    readonly columns: readonly ['complaint_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'complaints';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'complaint_events';
-                    readonly columns: readonly ['actor_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -1176,6 +1074,108 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly status_history: {
+              columns: {
+                readonly actor_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly complaint_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly event_type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly from_status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly to_status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'status_history_actor_id_idx_69a2164d';
+                  readonly prefix: 'status_history_actor_id_idx';
+                  readonly columns: readonly ['actor_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'status_history_complaint_id_created_at_idx_1c65234f';
+                  readonly prefix: 'status_history_complaint_id_created_at_idx';
+                  readonly columns: readonly ['complaint_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'status_history_complaint_id_idx_6698401d';
+                  readonly prefix: 'status_history_complaint_id_idx';
+                  readonly columns: readonly ['complaint_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'status_history';
+                    readonly columns: readonly ['complaint_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'complaints';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'status_history';
+                    readonly columns: readonly ['actor_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly technician_profiles: {
               columns: {
                 readonly default_category_id: {
@@ -1361,15 +1361,15 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ComplaintAttachment';
     };
-    readonly complaint_events: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'ComplaintEvent';
-    };
     readonly complaints: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Complaint';
     };
     readonly rooms: { readonly namespace: 'public' & NamespaceId; readonly model: 'Room' };
+    readonly status_history: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ComplaintEvent';
+    };
     readonly technician_profiles: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'TechnicianProfile';
@@ -1852,7 +1852,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'complaint_events';
+              readonly table: 'status_history';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly actorId: { readonly column: 'actor_id' };
@@ -2242,14 +2242,6 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'complaint_events';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
-          readonly ref: {
             readonly entry: 'complaints';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -2269,6 +2261,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'complaints';
             readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'status_history';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

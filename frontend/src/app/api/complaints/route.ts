@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
     );
 
     await client.query(
-      `INSERT INTO complaint_events (
+      `INSERT INTO status_history (
          id, complaint_id, event_type, from_status, to_status, actor_id, created_at
        )
        VALUES ($1, $2, 'submitted', NULL, 'submitted', $3, NOW())`,

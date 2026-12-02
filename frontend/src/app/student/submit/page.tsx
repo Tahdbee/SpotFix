@@ -3,10 +3,15 @@ import { Suspense } from "react";
 import { ComplaintForm } from "@/components/complaint-form";
 import { requirePageRole, getDatabasePool } from "@/lib/auth";
 import { defaultComplaintCategories } from "@/lib/complaint-categories";
+import type { QueryResultRow } from "pg";
 
 export const metadata: Metadata = {
   title: "Submit a Facility Complaint | SpotFix",
   description: "Report a campus facility issue to the SpotFix team.",
+};
+
+type ReporterProfileRow = QueryResultRow & {
+  fullName: string;
 };
 
 export default function SubmitComplaintPage() {
@@ -24,19 +29,32 @@ export default function SubmitComplaintPage() {
 }
 
 async function ProtectedSubmitComplaintPage() {
-  await requirePageRole("reporter");
+  const session = await requirePageRole("reporter");
+  const pool = getDatabasePool();
+  const profileResult = await pool.query<ReporterProfileRow>(
+    `SELECT full_name AS "fullName"
+     FROM users
+     WHERE id = $1 AND role = 'reporter' AND is_active = TRUE`,
+    [session.userId],
+  );
+  const reporter = profileResult.rows[0];
+  if (!reporter) {
+    throw new Error("The signed-in reporter account could not be found.");
+  }
 
   let categories: string[] = [];
   let catalogError: string | undefined;
 
   try {
-    const result = await getDatabasePool().query<{ name: string }>(
+    const result = await pool.query<{ name: string }>(
       "SELECT name FROM categories ORDER BY name",
     );
-    categories =
-      result.rows.length > 0
-        ? result.rows.map((category) => category.name)
-        : [...defaultComplaintCategories];
+    categories = Array.from(
+      new Set([
+        ...defaultComplaintCategories,
+        ...result.rows.map((category) => category.name),
+      ]),
+    ).sort((left, right) => left.localeCompare(right));
   } catch (error) {
     console.error("Could not load complaint categories.", error);
     catalogError =
@@ -44,6 +62,10 @@ async function ProtectedSubmitComplaintPage() {
   }
 
   return (
-    <ComplaintForm categories={categories} catalogError={catalogError} />
+    <ComplaintForm
+      categories={categories}
+      catalogError={catalogError}
+      reporterName={reporter.fullName}
+    />
   );
 }
