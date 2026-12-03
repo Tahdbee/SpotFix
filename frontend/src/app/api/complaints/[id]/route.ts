@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { PoolClient, QueryResultRow } from "pg";
 import { authorizeApiRequest, getDatabasePool } from "@/lib/auth";
 import type { ComplaintStatusCode } from "@/lib/complaint-status";
+import { transitionComplaintStatus } from "@/lib/complaint-status-transitions";
 import {
   getUnitHeadComplaint,
   listUnitHeadComplaintEvents,
@@ -170,21 +171,29 @@ export async function PATCH(
       complaint.status === "submitted" ? "assigned" : complaint.status;
     const statusChanged = status !== complaint.status;
 
+    if (statusChanged) {
+      await transitionComplaintStatus(client, {
+        complaintId: id,
+        from: complaint.status,
+        to: status,
+        actorId: authorization.session.userId,
+        notes: `Assigned to ${technician.fullName}.`,
+      });
+    }
+
     await client.query(
       `UPDATE complaints
        SET priority = $2,
-           status = $3,
-           assigned_to = $4,
-           assigned_by_id = CASE WHEN $5 THEN $6 ELSE assigned_by_id END,
+           assigned_to = $3,
+           assigned_by_id = CASE WHEN $4 THEN $5 ELSE assigned_by_id END,
            assigned_at = CASE
-             WHEN $7 THEN COALESCE(assigned_at, NOW())
+             WHEN $6 THEN COALESCE(assigned_at, NOW())
              ELSE assigned_at
            END
        WHERE id = $1`,
       [
         id,
         body.priority,
-        status,
         body.assignedTo,
         assignmentChanged,
         authorization.session.userId,
@@ -209,7 +218,7 @@ export async function PATCH(
       );
     }
 
-    if (assignmentChanged || statusChanged) {
+    if (assignmentChanged && !statusChanged) {
       await client.query(
         `INSERT INTO status_history (
            id, complaint_id, event_type, from_status, to_status, actor_id, notes, created_at
@@ -218,7 +227,7 @@ export async function PATCH(
         [
           randomUUID(),
           id,
-          complaint.status,
+          status,
           status,
           authorization.session.userId,
           `Assigned to ${technician.fullName}.`,

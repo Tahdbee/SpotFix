@@ -115,6 +115,10 @@ npm run seed:accounts
 
 The Sprint 2 migration adds `complaints.photo_url` and renames the existing assignment and status-history note columns to `assigned_to` and `notes`, preserving their data. Complaint submission accepts an optional HTTP(S) photo URL; reporter and Unit Head complaint detail APIs return it. Photo upload/storage is not included.
 
+### Complaint status transitions
+
+Complaint status changes follow `Submitted -> Assigned -> In Progress -> Resolved -> Closed`. Unit Head assignment moves a complaint from Submitted to Assigned; the assigned technician can move it to In Progress and then Resolved; a Unit Head can close a Resolved complaint with `PATCH /api/complaints/:id/status`. Invalid or skipped transitions are rejected. Each successful transition updates the complaint and writes a `status_history` row with the actor and timestamp in the same transaction.
+
 ## Application status
 
-The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration, reporter complaint submission/listing/details, and a Unit Head portal for campus-wide complaint review, priority setting, and technician assignment. Password reset, the technician dashboard, and technician work updates/closure actions are still to be implemented.
+The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration, reporter complaint submission/listing/details, and a Unit Head portal for campus-wide complaint review, priority setting, and technician assignment. Password reset and the technician dashboard UI are still to be implemented; technician status updates and Unit Head closure are available through the status API.
