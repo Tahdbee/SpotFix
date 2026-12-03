@@ -23,13 +23,13 @@ const priorityOptions: readonly ComplaintPriorityCode[] = [
 
 type ComplaintAssignmentBody = {
   priority: ComplaintPriorityCode;
-  assignedTechnicianId: string;
+  assignedTo: string;
 };
 
 type ExistingComplaintRow = QueryResultRow & {
   status: ComplaintStatusCode;
   priority: ComplaintPriorityCode | null;
-  assignedTechnicianId: string | null;
+  assignedTo: string | null;
 };
 
 function isComplaintAssignmentBody(
@@ -42,8 +42,8 @@ function isComplaintAssignmentBody(
   return (
     typeof body.priority === "string" &&
     priorityOptions.some((priority) => priority === body.priority) &&
-    typeof body.assignedTechnicianId === "string" &&
-    uuidPattern.test(body.assignedTechnicianId)
+    typeof body.assignedTo === "string" &&
+    uuidPattern.test(body.assignedTo)
   );
 }
 
@@ -131,7 +131,7 @@ export async function PATCH(
       `SELECT
          status,
          priority,
-         assigned_technician_id AS "assignedTechnicianId"
+         assigned_to AS "assignedTo"
        FROM complaints
        WHERE id = $1
        FOR UPDATE`,
@@ -151,7 +151,7 @@ export async function PATCH(
       `SELECT full_name AS "fullName"
        FROM users
        WHERE id = $1 AND role = 'technician' AND is_active = TRUE`,
-      [body.assignedTechnicianId],
+      [body.assignedTo],
     );
     const technician = technicianResult.rows[0];
     if (!technician) {
@@ -164,7 +164,7 @@ export async function PATCH(
     }
 
     const assignmentChanged =
-      complaint.assignedTechnicianId !== body.assignedTechnicianId;
+      complaint.assignedTo !== body.assignedTo;
     const priorityChanged = complaint.priority !== body.priority;
     const status =
       complaint.status === "submitted" ? "assigned" : complaint.status;
@@ -174,7 +174,7 @@ export async function PATCH(
       `UPDATE complaints
        SET priority = $2,
            status = $3,
-           assigned_technician_id = $4,
+           assigned_to = $4,
            assigned_by_id = CASE WHEN $5 THEN $6 ELSE assigned_by_id END,
            assigned_at = CASE
              WHEN $7 THEN COALESCE(assigned_at, NOW())
@@ -185,7 +185,7 @@ export async function PATCH(
         id,
         body.priority,
         status,
-        body.assignedTechnicianId,
+        body.assignedTo,
         assignmentChanged,
         authorization.session.userId,
         assignmentChanged || statusChanged,
@@ -195,7 +195,7 @@ export async function PATCH(
     if (priorityChanged) {
       await client.query(
         `INSERT INTO status_history (
-           id, complaint_id, event_type, from_status, to_status, actor_id, note, created_at
+           id, complaint_id, event_type, from_status, to_status, actor_id, notes, created_at
          )
          VALUES ($1, $2, 'priority_changed', $3, $4, $5, $6, NOW())`,
         [
@@ -212,7 +212,7 @@ export async function PATCH(
     if (assignmentChanged || statusChanged) {
       await client.query(
         `INSERT INTO status_history (
-           id, complaint_id, event_type, from_status, to_status, actor_id, note, created_at
+           id, complaint_id, event_type, from_status, to_status, actor_id, notes, created_at
          )
          VALUES ($1, $2, 'assigned', $3, $4, $5, $6, NOW())`,
         [
@@ -234,7 +234,7 @@ export async function PATCH(
           id,
           status,
           priority: body.priority,
-          assignedTechnicianId: body.assignedTechnicianId,
+          assignedTo: body.assignedTo,
         },
       },
       { headers: { "Cache-Control": "no-store" } },

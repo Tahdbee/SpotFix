@@ -117,7 +117,8 @@ model Complaint {
   description          String
   status               ComplaintStatus @default(submitted)
   priority             Priority?
-  assignedTechnicianId Uuid?           @map("assigned_technician_id")
+  assignedTo           Uuid?           @map("assigned_to")
+  photoUrl             String?         @map("photo_url")
   assignedById         Uuid?           @map("assigned_by_id")
   resolutionNote       String?         @map("resolution_note")
   verificationNote     String?         @map("verification_note")
@@ -130,7 +131,7 @@ model Complaint {
   updatedAt            temporal.UpdatedAt @map("updated_at")
 
   reporter   User      @relation("Reporter", fields: [reporterId], references: [id])
-  technician User?     @relation("Technician", fields: [assignedTechnicianId], references: [id])
+  technician User?     @relation("Technician", fields: [assignedTo], references: [id])
   assignedBy User?     @relation("AssignedBy", fields: [assignedById], references: [id])
   closedBy   User?     @relation("ClosedBy", fields: [closedById], references: [id])
   category   Category  @relation(fields: [categoryId], references: [id])
@@ -141,7 +142,7 @@ model Complaint {
   events      ComplaintEvent[]
 
   @@index([status])
-  @@index([assignedTechnicianId, status])
+  @@index([assignedTo, status])
   @@index([reporterId])
   @@index([categoryId, status])
   @@index([createdAt])
@@ -171,7 +172,7 @@ model ComplaintEvent {
   fromStatus  ComplaintStatus? @map("from_status")
   toStatus    ComplaintStatus? @map("to_status")
   actorId     Uuid             @map("actor_id")
-  note        String?
+  notes       String?
   createdAt   DateTime         @default(now()) @map("created_at")
 
   complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)

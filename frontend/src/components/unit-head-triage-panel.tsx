@@ -56,7 +56,7 @@ export function UnitHeadTriagePanel({
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ priority, assignedTechnicianId: technicianId }),
+          body: JSON.stringify({ priority, assignedTo: technicianId }),
         },
       );
       const result = (await response.json()) as UpdateResult;

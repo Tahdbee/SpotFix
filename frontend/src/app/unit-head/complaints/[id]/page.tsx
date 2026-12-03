@@ -118,6 +118,17 @@ async function ProtectedComplaintDetail({ params }: ComplaintDetailPageProps) {
           <section className="unit-head-panel unit-head-description">
             <h2>Issue details</h2>
             <p>{complaint.description}</p>
+            {complaint.photoUrl && (
+              <p>
+                <a
+                  href={complaint.photoUrl}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  View attached photo
+                </a>
+              </p>
+            )}
             {complaint.resolutionNote && (
               <div className="unit-head-detail-note">
                 <strong>Resolution note</strong>

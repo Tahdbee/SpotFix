@@ -9,6 +9,7 @@ type ReporterComplaintRow = QueryResultRow & {
   status: string;
   priority: string | null;
   createdAt: Date;
+  photoUrl: string | null;
   category: string;
   building: string;
   room: string | null;
@@ -29,6 +30,7 @@ export async function GET(request: NextRequest) {
          c.status,
          c.priority,
          c.created_at AS "createdAt",
+         c.photo_url AS "photoUrl",
          categories.name AS category,
          buildings.name AS building,
          COALESCE(rooms.name, c.room_label) AS room

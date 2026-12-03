@@ -24,6 +24,7 @@ type ComplaintDetailRow = QueryResultRow & {
   description: string;
   status: ComplaintStatusCode;
   createdAt: Date;
+  photoUrl: string | null;
   priority: string | null;
   category: string;
   building: string;
@@ -93,6 +94,7 @@ async function ProtectedComplaintDetail({
        c.status,
        c.priority,
        c.created_at AS "createdAt",
+       c.photo_url AS "photoUrl",
        categories.name AS category,
        buildings.name AS building,
        COALESCE(rooms.name, c.room_label) AS room
@@ -115,7 +117,7 @@ async function ProtectedComplaintDetail({
        events.to_status AS "toStatus",
        events.created_at AS "createdAt",
        users.full_name AS actor,
-       events.note
+       events.notes AS note
      FROM status_history AS events
      JOIN users ON users.id = events.actor_id
      WHERE events.complaint_id = $1
@@ -184,6 +186,17 @@ async function ProtectedComplaintDetail({
           >
             <h2 id="complaint-description-title">Description</h2>
             <p>{complaint.description}</p>
+            {complaint.photoUrl && (
+              <p>
+                <a
+                  href={complaint.photoUrl}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  View attached photo
+                </a>
+              </p>
+            )}
           </section>
 
           <aside

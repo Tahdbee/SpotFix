@@ -11,6 +11,7 @@ export type UnitHeadComplaint = {
   status: ComplaintStatusCode;
   priority: ComplaintPriorityCode | null;
   createdAt: Date;
+  photoUrl: string | null;
   reporterName: string;
   category: string;
   building: string;
@@ -61,7 +62,7 @@ JOIN users AS reporter ON reporter.id = c.reporter_id
 JOIN categories ON categories.id = c.category_id
 JOIN buildings ON buildings.id = c.building_id
 LEFT JOIN rooms ON rooms.id = c.room_id
-LEFT JOIN users AS technician ON technician.id = c.assigned_technician_id`;
+LEFT JOIN users AS technician ON technician.id = c.assigned_to`;
 
 export async function getUnitHeadProfile(userId: string) {
   const result = await getDatabasePool().query<UnitHeadProfileRow>(
@@ -100,11 +101,12 @@ export async function listUnitHeadComplaints() {
        c.status,
        c.priority,
        c.created_at AS "createdAt",
+       c.photo_url AS "photoUrl",
        reporter.full_name AS "reporterName",
        categories.name AS category,
        buildings.name AS building,
        COALESCE(rooms.name, c.room_label) AS room,
-       c.assigned_technician_id AS "technicianId",
+       c.assigned_to AS "technicianId",
        technician.full_name AS "technicianName"
      ${complaintJoins}
      ORDER BY c.created_at DESC`,
@@ -122,6 +124,7 @@ export async function getUnitHeadComplaint(id: string) {
        c.status,
        c.priority,
        c.created_at AS "createdAt",
+       c.photo_url AS "photoUrl",
        c.assigned_at AS "assignedAt",
        c.started_at AS "startedAt",
        c.resolved_at AS "resolvedAt",
@@ -133,7 +136,7 @@ export async function getUnitHeadComplaint(id: string) {
        categories.name AS category,
        buildings.name AS building,
        COALESCE(rooms.name, c.room_label) AS room,
-       c.assigned_technician_id AS "technicianId",
+       c.assigned_to AS "technicianId",
        technician.full_name AS "technicianName"
      ${complaintJoins}
      WHERE c.id = $1
@@ -152,7 +155,7 @@ export async function listUnitHeadComplaintEvents(complaintId: string) {
        events.to_status AS "toStatus",
        events.created_at AS "createdAt",
        users.full_name AS "actorName",
-       events.note
+       events.notes AS note
      FROM status_history AS events
      JOIN users ON users.id = events.actor_id
      WHERE events.complaint_id = $1

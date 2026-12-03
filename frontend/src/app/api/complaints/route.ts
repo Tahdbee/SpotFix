@@ -10,6 +10,7 @@ type ComplaintRequestBody = {
   building: string;
   room: string;
   description: string;
+  photoUrl?: string;
 };
 
 function isComplaintRequestBody(
@@ -24,7 +25,8 @@ function isComplaintRequestBody(
     typeof body.category === "string" &&
     typeof body.building === "string" &&
     typeof body.room === "string" &&
-    typeof body.description === "string"
+    typeof body.description === "string" &&
+    (body.photoUrl === undefined || typeof body.photoUrl === "string")
   );
 }
 
@@ -80,8 +82,9 @@ export async function POST(request: NextRequest) {
   const room = body.room.trim();
   const categoryName = body.category.trim();
   const description = body.description.trim();
+  const photoUrl = body.photoUrl?.trim() || null;
   const fieldErrors: Partial<
-    Record<"category" | "building" | "room" | "description", string>
+    Record<"category" | "building" | "room" | "description" | "photoUrl", string>
   > = {};
 
   if (!categoryName || categoryName.length > 100) {
@@ -96,6 +99,19 @@ export async function POST(request: NextRequest) {
   if (description.length < 10 || description.length > 2000) {
     fieldErrors.description =
       "Describe the issue in 10 to 2000 characters.";
+  }
+  if (photoUrl) {
+    try {
+      const parsedPhotoUrl = new URL(photoUrl);
+      if (
+        !["http:", "https:"].includes(parsedPhotoUrl.protocol) ||
+        photoUrl.length > 2048
+      ) {
+        throw new Error("Invalid photo URL.");
+      }
+    } catch {
+      fieldErrors.photoUrl = "Enter a valid http or https photo URL.";
+    }
   }
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -170,9 +186,9 @@ export async function POST(request: NextRequest) {
     await client.query(
       `INSERT INTO complaints (
          id, ticket_no, reporter_id, category_id, building_id, room_label,
-         title, description, status, created_at, updated_at
+        title, description, photo_url, status, created_at, updated_at
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'submitted', NOW(), NOW())`,
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'submitted', NOW(), NOW())`,
       [
         complaintId,
         ticketNo,
@@ -182,6 +198,7 @@ export async function POST(request: NextRequest) {
         room,
         title,
         description,
+        photoUrl,
       ],
     );
 

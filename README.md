@@ -96,6 +96,25 @@ npx prisma db migrate
 
 Replace `describe-your-change` with a short name for the schema change. Review the planned migration before applying it.
 
+### Sprint 2 starter accounts
+
+After applying migrations, seed one Unit Head and one or more technicians with the frontend's opt-in seeder. It reads account data from `frontend/.env.local`; no passwords are stored in migrations or committed files. Set `SPOTFIX_UNIT_HEAD_JSON` to an object with `fullName`, `email`, and a unique password (12–72 UTF-8 bytes). Set `SPOTFIX_TECHNICIANS_JSON` to a non-empty array of objects with those fields plus `specialty`. Passwords are hashed before insertion. Existing accounts are updated only when their role already matches; the seeder refuses to change a user's role.
+
+For example, the values should have these shapes (replace all placeholders and use unique passwords):
+
+```text
+SPOTFIX_UNIT_HEAD_JSON={"fullName":"Facilities Unit Head","email":"unit-head@example.edu","password":"replace-with-a-private-password"}
+SPOTFIX_TECHNICIANS_JSON=[{"fullName":"Technician One","email":"technician@example.edu","password":"replace-with-another-private-password","specialty":"HVAC"}]
+```
+
+Run from the frontend folder:
+
+```powershell
+npm run seed:accounts
+```
+
+The Sprint 2 migration adds `complaints.photo_url` and renames the existing assignment and status-history note columns to `assigned_to` and `notes`, preserving their data. Complaint submission accepts an optional HTTP(S) photo URL; reporter and Unit Head complaint detail APIs return it. Photo upload/storage is not included.
+
 ## Application status
 
 The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration, reporter complaint submission/listing/details, and a Unit Head portal for campus-wide complaint review, priority setting, and technician assignment. Password reset, the technician dashboard, and technician work updates/closure actions are still to be implemented.

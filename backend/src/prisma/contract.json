@@ -311,7 +311,7 @@
                   "kind": "scalar"
                 }
               },
-              "assignedTechnicianId": {
+              "assignedTo": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
@@ -370,6 +370,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "photoUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -611,7 +618,7 @@
                 "nullable": true,
                 "on": {
                   "localFields": [
-                    "assignedTechnicianId"
+                    "assignedTo"
                   ],
                   "targetFields": [
                     "id"
@@ -631,8 +638,8 @@
                 "assignedById": {
                   "column": "assigned_by_id"
                 },
-                "assignedTechnicianId": {
-                  "column": "assigned_technician_id"
+                "assignedTo": {
+                  "column": "assigned_to"
                 },
                 "buildingId": {
                   "column": "building_id"
@@ -654,6 +661,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "photoUrl": {
+                  "column": "photo_url"
                 },
                 "priority": {
                   "column": "priority"
@@ -882,7 +892,7 @@
                   "kind": "scalar"
                 }
               },
-              "note": {
+              "notes": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -957,8 +967,8 @@
                 "id": {
                   "column": "id"
                 },
-                "note": {
-                  "column": "note"
+                "notes": {
+                  "column": "notes"
                 },
                 "toStatus": {
                   "column": "to_status"
@@ -1214,7 +1224,7 @@
                     "id"
                   ],
                   "targetFields": [
-                    "assignedTechnicianId"
+                    "assignedTo"
                   ]
                 },
                 "to": {
@@ -1577,7 +1587,7 @@
                   "dataType": "pg/uuid",
                   "nullable": true
                 },
-                "assigned_technician_id": {
+                "assigned_to": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
@@ -1626,6 +1636,11 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "photo_url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "priority": {
                   "codecId": "pg/text@1",
@@ -1735,11 +1750,11 @@
                 },
                 {
                   "index": {
-                    "name": "complaints_assigned_technician_id_idx_5fd8c3da"
+                    "name": "complaints_assigned_to_idx_7227a9a2"
                   },
                   "source": {
                     "columns": [
-                      "assigned_technician_id"
+                      "assigned_to"
                     ],
                     "namespaceId": "public",
                     "tableName": "complaints"
@@ -1859,19 +1874,19 @@
                 },
                 {
                   "columns": [
-                    "assigned_technician_id"
+                    "assigned_to"
                   ],
-                  "name": "complaints_assigned_technician_id_idx_5fd8c3da",
-                  "prefix": "complaints_assigned_technician_id_idx",
+                  "name": "complaints_assigned_to_idx_7227a9a2",
+                  "prefix": "complaints_assigned_to_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "assigned_technician_id",
+                    "assigned_to",
                     "status"
                   ],
-                  "name": "complaints_assigned_technician_id_status_idx_25c7f4f6",
-                  "prefix": "complaints_assigned_technician_id_status_idx",
+                  "name": "complaints_assigned_to_status_idx_a8e18727",
+                  "prefix": "complaints_assigned_to_status_idx",
                   "unique": false
                 },
                 {
@@ -2088,7 +2103,7 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "note": {
+                "notes": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -2414,7 +2429,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8c80143819495f3800c8acc68b6b551b2fefffbf2157b1105b3d14eba46f6eb2"
+    "storageHash": "db745875a9a1268e7b002b5107517134f3c75d0fb23357abc49e09c0a2f653d5"
   },
   "execution": {
     "executionHash": "c5e05bf8617cb9e355a2714af5a6c576037193551e3beaf52effd801e7d83fbf",

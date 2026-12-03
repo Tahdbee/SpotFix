@@ -11,7 +11,12 @@ type ComplaintFormProps = {
   reporterName: string;
 };
 
-type FormFields = "category" | "building" | "room" | "description";
+type FormFields =
+  | "category"
+  | "building"
+  | "room"
+  | "description"
+  | "photoUrl";
 type FieldErrors = Partial<Record<FormFields, string>>;
 
 type SubmissionResult = {
@@ -32,6 +37,7 @@ export function ComplaintForm({
   const [building, setBuilding] = useState("");
   const [room, setRoom] = useState("");
   const [description, setDescription] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,6 +55,7 @@ export function ComplaintForm({
     if (field === "building") setBuilding(value);
     if (field === "room") setRoom(value);
     if (field === "description") setDescription(value);
+    if (field === "photoUrl") setPhotoUrl(value);
     setErrors((current) => ({ ...current, [field]: undefined }));
     setMessage("");
   }
@@ -62,6 +69,16 @@ export function ComplaintForm({
     if (!room.trim()) nextErrors.room = "Enter the room or area.";
     if (description.trim().length < 10) {
       nextErrors.description = "Describe the issue in at least 10 characters.";
+    }
+    if (photoUrl.trim()) {
+      try {
+        const parsedPhotoUrl = new URL(photoUrl.trim());
+        if (!["http:", "https:"].includes(parsedPhotoUrl.protocol)) {
+          throw new Error("Invalid URL protocol.");
+        }
+      } catch {
+        nextErrors.photoUrl = "Enter a valid http or https photo URL.";
+      }
     }
 
     setErrors(nextErrors);
@@ -78,6 +95,7 @@ export function ComplaintForm({
           building: building.trim(),
           room: room.trim(),
           description: description.trim(),
+          photoUrl: photoUrl.trim(),
         }),
       });
       const result = (await response.json()) as SubmissionResult;
@@ -266,6 +284,31 @@ export function ComplaintForm({
                   </div>
                 </div>
               </fieldset>
+
+              <div className="complaint-field">
+                <label htmlFor="complaint-photo-url">Photo URL (optional)</label>
+                <input
+                  autoComplete="url"
+                  id="complaint-photo-url"
+                  name="photoUrl"
+                  type="url"
+                  maxLength={2048}
+                  placeholder="https://example.com/photo.jpg"
+                  value={photoUrl}
+                  aria-invalid={Boolean(errors.photoUrl)}
+                  aria-describedby={
+                    errors.photoUrl ? "photo-url-error" : undefined
+                  }
+                  onChange={(event) =>
+                    updateField("photoUrl", event.target.value)
+                  }
+                />
+                {errors.photoUrl && (
+                  <small className="complaint-field-error" id="photo-url-error">
+                    {errors.photoUrl}
+                  </small>
+                )}
+              </div>
 
               <div className="complaint-field">
                 <div className="complaint-description-label">
