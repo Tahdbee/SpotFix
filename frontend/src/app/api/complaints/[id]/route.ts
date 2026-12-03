@@ -6,6 +6,7 @@ import type { ComplaintStatusCode } from "@/lib/complaint-status";
 import { transitionComplaintStatus } from "@/lib/complaint-status-transitions";
 import {
   getUnitHeadComplaint,
+  listUnitHeadComplaintAttachments,
   listUnitHeadComplaintEvents,
   type ComplaintPriorityCode,
 } from "@/lib/unit-head-complaints";
@@ -74,9 +75,12 @@ export async function GET(
       );
     }
 
-    const history = await listUnitHeadComplaintEvents(complaint.id);
+    const [history, attachments] = await Promise.all([
+      listUnitHeadComplaintEvents(complaint.id),
+      listUnitHeadComplaintAttachments(complaint.id),
+    ]);
     return NextResponse.json(
-      { complaint, history },
+      { complaint, history, attachments },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

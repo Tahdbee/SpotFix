@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { QueryResultRow } from "pg";
 import { LogoutForm } from "@/components/logout-form";
+import { ComplaintPhotoGallery } from "@/components/complaint-photo-gallery";
 import { getDatabasePool, requirePageRole } from "@/lib/auth";
 import {
   complaintStatusSteps,
@@ -38,6 +39,11 @@ type ComplaintEventRow = QueryResultRow & {
   createdAt: Date;
   actor: string;
   note: string | null;
+};
+
+type ComplaintPhotoRow = QueryResultRow & {
+  id: string;
+  fileName: string;
 };
 
 function formatDate(date: Date) {
@@ -110,7 +116,8 @@ async function ProtectedComplaintDetail({
   if (!complaint) notFound();
   const currentStatusIndex = complaintStatusSteps.indexOf(complaint.status);
 
-  const eventsResult = await pool.query<ComplaintEventRow>(
+  const [eventsResult, photosResult] = await Promise.all([
+    pool.query<ComplaintEventRow>(
     `SELECT
        events.id,
        events.event_type AS "eventType",
@@ -122,8 +129,16 @@ async function ProtectedComplaintDetail({
      JOIN users ON users.id = events.actor_id
      WHERE events.complaint_id = $1
      ORDER BY events.created_at ASC`,
-    [complaint.id],
-  );
+      [complaint.id],
+    ),
+    pool.query<ComplaintPhotoRow>(
+      `SELECT id, file_name AS "fileName"
+       FROM complaint_attachments
+       WHERE complaint_id = $1
+       ORDER BY uploaded_at ASC, id ASC`,
+      [complaint.id],
+    ),
+  ]);
 
   return (
     <main className="student-dashboard-page complaint-detail-page">
@@ -186,17 +201,11 @@ async function ProtectedComplaintDetail({
           >
             <h2 id="complaint-description-title">Description</h2>
             <p>{complaint.description}</p>
-            {complaint.photoUrl && (
-              <p>
-                <a
-                  href={complaint.photoUrl}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  View attached photo
-                </a>
-              </p>
-            )}
+            <ComplaintPhotoGallery
+              complaintId={complaint.id}
+              attachments={photosResult.rows}
+              legacyPhotoUrl={complaint.photoUrl}
+            />
           </section>
 
           <aside

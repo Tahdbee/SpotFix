@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { UnitHeadHeader } from "@/components/unit-head-header";
 import { UnitHeadTriagePanel } from "@/components/unit-head-triage-panel";
+import { ComplaintPhotoGallery } from "@/components/complaint-photo-gallery";
 import { requirePageRole } from "@/lib/auth";
 import {
   complaintStatusClasses,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/complaint-status";
 import {
   getUnitHeadComplaint,
+  listUnitHeadComplaintAttachments,
   getUnitHeadProfile,
   listUnitHeadComplaintEvents,
   listUnitHeadTechnicians,
@@ -77,6 +79,7 @@ async function ProtectedComplaintDetail({ params }: ComplaintDetailPageProps) {
   ]);
   if (!complaint) notFound();
   const history = await listUnitHeadComplaintEvents(complaint.id);
+  const attachments = await listUnitHeadComplaintAttachments(complaint.id);
   const currentStatusIndex = complaintStatusSteps.indexOf(complaint.status);
   const currentStatus = complaintStatusLabels[complaint.status];
 
@@ -118,17 +121,11 @@ async function ProtectedComplaintDetail({ params }: ComplaintDetailPageProps) {
           <section className="unit-head-panel unit-head-description">
             <h2>Issue details</h2>
             <p>{complaint.description}</p>
-            {complaint.photoUrl && (
-              <p>
-                <a
-                  href={complaint.photoUrl}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  View attached photo
-                </a>
-              </p>
-            )}
+            <ComplaintPhotoGallery
+              complaintId={complaint.id}
+              attachments={attachments}
+              legacyPhotoUrl={complaint.photoUrl}
+            />
             {complaint.resolutionNote && (
               <div className="unit-head-detail-note">
                 <strong>Resolution note</strong>

@@ -65,6 +65,7 @@ async function ProtectedSubmitComplaintPage() {
     <ComplaintForm
       categories={categories}
       catalogError={catalogError}
+      reporterId={session.userId}
       reporterName={reporter.fullName}
     />
   );

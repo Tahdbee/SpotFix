@@ -1,8 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { BlobNotFoundError, get } from "@vercel/blob";
 import { NextResponse, type NextRequest } from "next/server";
 import type { PoolClient } from "pg";
 import { authorizeApiRequest, getDatabasePool } from "@/lib/auth";
 import { defaultComplaintCategories } from "@/lib/complaint-categories";
+import {
+  complaintPhotoMimeTypes,
+  getComplaintPhotoMimeTypeFromHeader,
+  isOwnedComplaintPhotoPathname,
+  maxComplaintPhotoCount,
+  maxComplaintPhotoSizeBytes,
+  sanitizeComplaintPhotoFileName,
+  type ComplaintPhotoReference,
+} from "@/lib/complaint-photos";
 import { listUnitHeadComplaints } from "@/lib/unit-head-complaints";
 
 type ComplaintRequestBody = {
@@ -11,7 +21,28 @@ type ComplaintRequestBody = {
   room: string;
   description: string;
   photoUrl?: string;
+  photos?: ComplaintPhotoReference[];
 };
+
+type VerifiedComplaintPhoto = ComplaintPhotoReference & {
+  mimeType: (typeof complaintPhotoMimeTypes)[number];
+  fileSizeBytes: number;
+};
+
+class InvalidComplaintPhotoError extends Error {}
+
+function isComplaintPhotoReference(
+  value: unknown,
+): value is ComplaintPhotoReference {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const photo = value as Record<string, unknown>;
+  return (
+    typeof photo.pathname === "string" &&
+    typeof photo.fileName === "string"
+  );
+}
 
 function isComplaintRequestBody(
   value: unknown,
@@ -26,15 +57,111 @@ function isComplaintRequestBody(
     typeof body.building === "string" &&
     typeof body.room === "string" &&
     typeof body.description === "string" &&
-    (body.photoUrl === undefined || typeof body.photoUrl === "string")
+    (body.photoUrl === undefined || typeof body.photoUrl === "string") &&
+    (body.photos === undefined ||
+      (Array.isArray(body.photos) && body.photos.every(isComplaintPhotoReference)))
   );
+}
+
+async function parseComplaintRequestBody(request: NextRequest) {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
+    return request.json();
+  }
+
+  const formData = await request.formData();
+  const photoValue = formData.get("photos");
+  if (photoValue !== null && typeof photoValue !== "string") {
+    throw new Error("Photos must be uploaded before submitting the complaint.");
+  }
+  const photos =
+    typeof photoValue === "string" ? JSON.parse(photoValue) : undefined;
+
+  return {
+    category: formData.get("category"),
+    building: formData.get("building"),
+    room: formData.get("room"),
+    description: formData.get("description"),
+    photoUrl: formData.get("photoUrl") ?? undefined,
+    photos,
+  };
+}
+
+async function inspectComplaintPhoto(
+  photo: ComplaintPhotoReference,
+  reporterId: string,
+): Promise<VerifiedComplaintPhoto> {
+  if (
+    !isOwnedComplaintPhotoPathname(photo.pathname, reporterId) ||
+    !photo.fileName.trim() ||
+    photo.fileName.length > 255
+  ) {
+    throw new InvalidComplaintPhotoError("Choose valid complaint photos.");
+  }
+
+  let blob;
+  try {
+    blob = await get(photo.pathname, { access: "private" });
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) {
+      throw new InvalidComplaintPhotoError(
+        "A photo upload could not be found. Please choose it again.",
+      );
+    }
+    throw error;
+  }
+
+  if (
+    !blob ||
+    blob.statusCode !== 200 ||
+    blob.blob.size <= 0 ||
+    blob.blob.size > maxComplaintPhotoSizeBytes ||
+    !complaintPhotoMimeTypes.some(
+      (mimeType) => mimeType === blob.blob.contentType,
+    )
+  ) {
+    throw new InvalidComplaintPhotoError(
+      "Each photo must be a JPG or PNG no larger than 5 MB.",
+    );
+  }
+
+  const reader = blob.stream.getReader();
+  const header = new Uint8Array(8);
+  let bytesRead = 0;
+  try {
+    while (bytesRead < header.length) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const copyLength = Math.min(value.length, header.length - bytesRead);
+      header.set(value.subarray(0, copyLength), bytesRead);
+      bytesRead += copyLength;
+    }
+  } finally {
+    await reader.cancel();
+    reader.releaseLock();
+  }
+
+  const detectedMimeType = getComplaintPhotoMimeTypeFromHeader(
+    header.subarray(0, bytesRead),
+  );
+  if (!detectedMimeType || detectedMimeType !== blob.blob.contentType) {
+    throw new InvalidComplaintPhotoError(
+      "Photo content must match its JPG or PNG file type.",
+    );
+  }
+
+  return {
+    pathname: blob.blob.pathname,
+    fileName: sanitizeComplaintPhotoFileName(photo.fileName),
+    mimeType: detectedMimeType,
+    fileSizeBytes: blob.blob.size,
+  };
 }
 
 function invalidBodyResponse() {
   return NextResponse.json(
     {
-      error:
-        "Enter a category, building, room or area, and issue description.",
+      error: "Enter a category, building, room or area, and issue description.",
     },
     { status: 400 },
   );
@@ -69,7 +196,7 @@ export async function POST(request: NextRequest) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = await parseComplaintRequestBody(request);
   } catch {
     return invalidBodyResponse();
   }
@@ -83,8 +210,12 @@ export async function POST(request: NextRequest) {
   const categoryName = body.category.trim();
   const description = body.description.trim();
   const photoUrl = body.photoUrl?.trim() || null;
+  const photos = body.photos ?? [];
   const fieldErrors: Partial<
-    Record<"category" | "building" | "room" | "description" | "photoUrl", string>
+    Record<
+      "category" | "building" | "room" | "description" | "photoUrl" | "photos",
+      string
+    >
   > = {};
 
   if (!categoryName || categoryName.length > 100) {
@@ -113,11 +244,48 @@ export async function POST(request: NextRequest) {
       fieldErrors.photoUrl = "Enter a valid http or https photo URL.";
     }
   }
+  if (
+    photos.length > maxComplaintPhotoCount ||
+    new Set(photos.map((photo) => photo.pathname)).size !== photos.length ||
+    photos.some(
+      (photo) =>
+        !isOwnedComplaintPhotoPathname(
+          photo.pathname,
+          authorization.session.userId,
+        ),
+    )
+  ) {
+    fieldErrors.photos = "Choose no more than 3 valid uploaded photos.";
+  }
 
   if (Object.keys(fieldErrors).length > 0) {
     return NextResponse.json(
       { error: "Check the highlighted fields and try again.", fieldErrors },
       { status: 400 },
+    );
+  }
+
+  const verifiedPhotos: VerifiedComplaintPhoto[] = [];
+  try {
+    for (const photo of photos) {
+      verifiedPhotos.push(
+        await inspectComplaintPhoto(photo, authorization.session.userId),
+      );
+    }
+  } catch (error) {
+    if (error instanceof InvalidComplaintPhotoError) {
+      return NextResponse.json(
+        {
+          error: "Check the selected photos and try again.",
+          fieldErrors: { photos: error.message },
+        },
+        { status: 400 },
+      );
+    }
+    console.error("Could not verify uploaded complaint photos.", error);
+    return NextResponse.json(
+      { error: "Unable to verify the uploaded photos. Please try again." },
+      { status: 500 },
     );
   }
 
@@ -198,9 +366,28 @@ export async function POST(request: NextRequest) {
         room,
         title,
         description,
-        photoUrl,
+        verifiedPhotos[0]?.pathname ?? photoUrl,
       ],
     );
+
+    for (const photo of verifiedPhotos) {
+      await client.query(
+        `INSERT INTO complaint_attachments (
+           id, complaint_id, file_name, file_url, mime_type,
+           file_size_bytes, uploaded_by_id, uploaded_at
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())`,
+        [
+          randomUUID(),
+          complaintId,
+          photo.fileName,
+          photo.pathname,
+          photo.mimeType,
+          photo.fileSizeBytes,
+          authorization.session.userId,
+        ],
+      );
+    }
 
     await client.query(
       `INSERT INTO status_history (

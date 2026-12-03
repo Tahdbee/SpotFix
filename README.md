@@ -22,6 +22,7 @@ Before starting the frontend, create `frontend/.env.local` with the `DATABASE_UR
 ```env
 DATABASE_URL=<copy the value from backend/.env>
 AUTH_SECRET=<paste a newly generated secret>
+BLOB_READ_WRITE_TOKEN=<copy the token from your private Vercel Blob store>
 ```
 
 Generate a secret with:
@@ -33,6 +34,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 Keep `.env.local` private; it is ignored by Git. Set `DATABASE_URL` and `AUTH_SECRET` as environment variables in Vercel as well. Do not use a localhost database URL in the Vercel deployment.
 
 Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) to sign in. Login checks active users in the PostgreSQL `users` table and redirects reporters to `/student`, technicians to `/technician`, and unit heads to `/unit-head`. Registration creates active Reporter accounts in that table, hashes passwords, and signs the new account in. Sessions use an HTTP-only signed cookie. The Unit Head account must be provisioned directly in the deployed database; Unit Head-managed technician account creation is planned but not implemented yet. The reporter dashboard shows complaints and status updates belonging to the signed-in reporter; reporters can open each complaint to view its description and status history. The Unit Head portal lists all campus complaints, highlights new or unassigned reports, provides complaint details and lifecycle history, and allows Unit Heads to assign an active technician and priority. Reporters can submit facility complaints from `/student/submit`; submitted records receive a unique ticket number, initial status, and history event. The technician dashboard, technician work updates, and resolution verification/closure actions are not implemented yet.
+
+Complaint photos are uploaded directly from the browser to a private Vercel Blob store, avoiding the serverless request-body limit. Create a private Blob store and set its read/write token as `BLOB_READ_WRITE_TOKEN` in `frontend/.env.local` and in the Vercel project's Environment Variables for each deployment environment. Do not commit the token. Reporters can attach up to three JPG/PNG images, each up to 5 MB; only the complaint reporter and Unit Heads can view them.
 
 To deploy the frontend to Vercel, set the project's Root Directory to `frontend`. Use the default Next.js build settings.
 
@@ -113,7 +116,7 @@ Run from the frontend folder:
 npm run seed:accounts
 ```
 
-The Sprint 2 migration adds `complaints.photo_url` and renames the existing assignment and status-history note columns to `assigned_to` and `notes`, preserving their data. Complaint submission accepts an optional HTTP(S) photo URL; reporter and Unit Head complaint detail APIs return it. Photo upload/storage is not included.
+The Sprint 2 migration adds `complaints.photo_url` and renames the existing assignment and status-history note columns to `assigned_to` and `notes`, preserving their data. Complaint submission stores the first uploaded photo path in `complaints.photo_url` and all photo metadata in `complaint_attachments`. Private Blob storage must be configured as described above before photo uploads are available.
 
 ### Complaint status transitions
 

@@ -41,6 +41,11 @@ export type UnitHeadComplaintEvent = {
   note: string | null;
 };
 
+export type UnitHeadComplaintAttachment = {
+  id: string;
+  fileName: string;
+};
+
 export type UnitHeadProfile = {
   fullName: string;
 };
@@ -54,6 +59,8 @@ export type UnitHeadTechnician = {
 type UnitHeadComplaintRow = QueryResultRow & UnitHeadComplaint;
 type UnitHeadComplaintDetailRow = QueryResultRow & UnitHeadComplaintDetail;
 type UnitHeadComplaintEventRow = QueryResultRow & UnitHeadComplaintEvent;
+type UnitHeadComplaintAttachmentRow = QueryResultRow &
+  UnitHeadComplaintAttachment;
 type UnitHeadProfileRow = QueryResultRow & UnitHeadProfile;
 type UnitHeadTechnicianRow = QueryResultRow & UnitHeadTechnician;
 
@@ -162,5 +169,17 @@ export async function listUnitHeadComplaintEvents(complaintId: string) {
      ORDER BY events.created_at ASC`,
     [complaintId],
   );
+  return result.rows;
+}
+
+export async function listUnitHeadComplaintAttachments(complaintId: string) {
+  const result =
+    await getDatabasePool().query<UnitHeadComplaintAttachmentRow>(
+      `SELECT id, file_name AS "fileName"
+       FROM complaint_attachments
+       WHERE complaint_id = $1
+       ORDER BY uploaded_at ASC, id ASC`,
+      [complaintId],
+    );
   return result.rows;
 }
