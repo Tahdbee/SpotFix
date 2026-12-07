@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+    <dimen name="screen_padding">20dp</dimen>
+
+    <!-- Corners -->
+    <dimen name="radius_field">12dp</dimen>
+    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_pill">100dp</dimen>
+    <dimen name="radius_app_icon">10dp</dimen>
+
+    <!-- Text sizes (TODO(Abyan): confirm exact sizes) -->
+    <dimen name="text_title">28sp</dimen>
+    <dimen name="text_heading">18sp</dimen>
+    <dimen name="text_body">15sp</dimen>
+    <dimen name="text_label">13sp</dimen>
+    <dimen name="text_caption">12sp</dimen>
+    <dimen name="text_small">11sp</dimen>
+
+    <!-- Components -->
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="field_min_height">56dp</dimen>
+    <dimen name="urgency_option_height">44dp</dimen>
+    <dimen name="card_elevation">4dp</dimen>
+    <dimen name="nav_elevation">8dp</dimen>
+    <dimen name="stroke_thin">1dp</dimen>
+    <dimen name="stroke_focused">2dp</dimen>
+    <dimen name="stroke_highlight">2dp</dimen>
+    <dimen name="app_icon_size">36dp</dimen>
+    <dimen name="app_icon_size_large">48dp</dimen>
+    <dimen name="app_icon_padding">7dp</dimen>
+    <dimen name="avatar_small">32dp</dimen>
+    <dimen name="avatar_large">88dp</dimen>
+    <dimen name="thumb_size">64dp</dimen>
+    <dimen name="photo_tile_height">160dp</dimen>
+    <dimen name="photo_preview_height">160dp</dimen>
+    <dimen name="stepper_dot">14dp</dimen>
+    <dimen name="stepper_line">2dp</dimen>
+    <dimen name="pill_padding_h">10dp</dimen>
+    <dimen name="pill_padding_v">4dp</dimen>
+    <dimen name="header_name_max_width">130dp</dimen>
+    <dimen name="icon_small">14dp</dimen>
+    <dimen name="icon_medium">20dp</dimen>
+    <dimen name="icon_large">32dp</dimen>
+</resources>

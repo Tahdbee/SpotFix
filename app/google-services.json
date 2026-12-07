@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1004282048433",
+    "project_id": "spotfix-f68bf",
+    "storage_bucket": "spotfix-f68bf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1004282048433:android:f01568c03f30c422ba1790",
+        "android_client_info": {
+          "package_name": "com.mobappdev.spotfix"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB65J-1W-_DjHJsOjjiObTr-imy5usa6BY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

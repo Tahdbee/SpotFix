@@ -1,0 +1,27 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- App theme. Always light: the Figma "ocean / ice" design has no dark version. -->
+    <style name="Base.Theme.SpotFix" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ocean_cobalt</item>
+        <item name="colorOnPrimary">@color/surface_white</item>
+        <item name="colorPrimaryContainer">@color/ice_mist</item>
+        <item name="colorOnPrimaryContainer">@color/deep_navy</item>
+        <item name="colorSecondary">@color/deep_navy</item>
+        <item name="colorOnSecondary">@color/surface_white</item>
+        <item name="colorSecondaryContainer">@color/ice_mist</item>
+        <item name="colorOnSecondaryContainer">@color/deep_navy</item>
+        <item name="colorSurface">@color/surface_white</item>
+        <item name="colorOnSurface">@color/ink_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ink_secondary</item>
+        <item name="colorOutline">@color/hairline</item>
+        <item name="colorError">@color/error</item>
+        <item name="android:colorBackground">@color/alabaster_ice</item>
+        <item name="android:windowBackground">@drawable/bg_grad_crisp_ice</item>
+        <item name="android:textColorPrimary">@color/ink_primary</item>
+        <item name="android:textColorSecondary">@color/ink_secondary</item>
+        <!-- Base UI font. TODO(Abyan): swap to the final font (e.g. DM Sans from res/font) -->
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+    </style>
+
+    <style name="Theme.SpotFix" parent="Base.Theme.SpotFix" />
+</resources>

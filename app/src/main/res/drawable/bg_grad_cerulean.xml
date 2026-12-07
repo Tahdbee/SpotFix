@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cerulean Progress (CSS 90deg) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="0"
+        android:startColor="@color/ocean_cobalt" android:centerColor="@color/sky_cerulean" android:endColor="@color/ice_aqua" />
+    
+</shape>

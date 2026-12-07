@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ice Sky Surface (CSS 145deg, nearest 45 = 315) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="315"
+        android:startColor="@color/surface_white" android:centerColor="@color/ice_mist" android:endColor="@color/ice_aqua" />
+    
+</shape>

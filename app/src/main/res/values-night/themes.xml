@@ -1,0 +1,4 @@
+<resources>
+    <!-- Intentionally empty: SpotFix uses the same light theme in dark mode.
+         (Defining Base.Theme.SpotFix here would wipe out all the colors in values/themes.xml.) -->
+</resources>

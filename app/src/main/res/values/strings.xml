@@ -1,0 +1,162 @@
+<resources>
+    <string name="app_name">SpotFix</string>
+    <string name="wordmark_accent">Fix</string>
+    <string name="tagline">Every complaint spot, fixed with no delay.</string>
+    <string name="loading">Please wait…</string>
+
+    <!-- Auth -->
+    <string name="tab_login">Log In</string>
+    <string name="tab_signup">Sign Up</string>
+    <string name="login_title">Welcome back</string>
+    <string name="login_title_accent">back</string>
+    <string name="signup_title">Create your account</string>
+    <string name="signup_title_accent">account</string>
+    <string name="signup_subtitle">Select your account role and enter your details.</string>
+    <string name="label_name">Full Name</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="label_confirm_password">Confirm Password</string>
+    <string name="hint_min_password">Min. 8 characters</string>
+    <string name="hint_name">e.g. Alex Tan</string>
+    <string name="hint_email">you@example.com</string>
+    <string name="hint_password">Enter your password</string>
+    <string name="hint_confirm_password">Re-enter your password</string>
+    <string name="btn_login">Log In</string>
+    <string name="btn_signup">Sign Up</string>
+    <!-- TODO: remove this hint once real Firebase accounts exist -->
+    <string name="login_demo_hint">Demo accounts (password 12345678):\nreporter@spotfix.test · technician@spotfix.test</string>
+
+    <!-- Validation errors -->
+    <string name="error_required">This field is required</string>
+    <string name="error_invalid_email">Invalid email format</string>
+    <string name="error_password_mismatch">Passwords do not match</string>
+    <string name="error_password_short">Password must be at least 8 characters</string>
+    <string name="error_description_short">Description must be at least 10 characters</string>
+    <string name="error_category_required">Please choose a category</string>
+    <string name="error_building_required">Please choose a building</string>
+    <string name="error_urgency_required">Please choose an urgency level</string>
+    <string name="error_photo_required">Please add a photo</string>
+    <string name="error_photo_type">Only JPG or PNG photos are allowed</string>
+    <string name="error_photo_size">Photo must be 5 MB or smaller</string>
+    <string name="error_photo_read">Could not read that photo. Please try another one.</string>
+    <string name="error_confirm_required">Please confirm that the data is accurate</string>
+    <string name="error_fix_fields">Please fix the highlighted fields</string>
+    <string name="error_login_failed">Wrong email or password</string>
+    <string name="error_email_taken">This email is already registered</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_no_camera">No camera app found on this phone</string>
+    <string name="error_report_not_found">Report not found</string>
+    <string name="error_not_allowed">Only technicians can change the status</string>
+    <string name="error_invalid_status">Status can only move forward one step</string>
+    <string name="error_not_logged_in">Please log in again</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_new_report">New Report</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Status labels (data values live in Constants.java) -->
+    <string name="status_submitted">Submitted</string>
+    <string name="status_in_progress">In Progress</string>
+    <string name="status_completed">Completed</string>
+
+    <!-- Urgency -->
+    <string name="urgency_low">Low</string>
+    <string name="urgency_medium">Medium</string>
+    <string name="urgency_high">High</string>
+    <string name="label_urgency">Urgency</string>
+
+    <!-- Roles -->
+    <string name="role_reporter">Reporter</string>
+    <string name="role_technician">Technician</string>
+
+    <!-- Reporter home -->
+    <string name="home_greeting">Hello, %1$s</string>
+    <string name="home_subtitle">Your Campus Reports, live in one place</string>
+    <string name="home_latest_update">Latest update</string>
+    <string name="home_update_text">%1$s moved into %2$s</string>
+    <string name="home_no_update">No status updates yet. Changes from technicians will show up here.</string>
+    <string name="empty_reports">No reports here yet.</string>
+    <string name="report_id">#Report %1$s</string>
+    <string name="card_title_format">%1$s - %2$s</string>
+    <string name="location_format">%1$s, Room %2$s</string>
+
+    <!-- Filter chips (with counts) -->
+    <string name="filter_all">All %1$d</string>
+    <string name="filter_active">Active %1$d</string>
+    <string name="filter_resolved">Resolved %1$d</string>
+    <string name="filter_sent">Sent %1$d</string>
+    <string name="filter_in_progress">In Progress %1$d</string>
+    <string name="filter_completed">Completed %1$d</string>
+
+    <!-- New report -->
+    <string name="new_report_title">Report a Problem</string>
+    <string name="new_report_title_accent">Problem</string>
+    <string name="label_category">Category</string>
+    <string name="label_building">Building</string>
+    <string name="label_room">Room Number</string>
+    <string name="hint_room">e.g. A-304</string>
+    <string name="label_description">Description</string>
+    <string name="hint_description">Describe the problem…</string>
+    <string name="description_counter">%1$d / 10 min characters</string>
+    <string name="label_evidence">Evidence Photo</string>
+    <string name="photo_picker_title">Tap to take or choose a photo</string>
+    <string name="photo_picker_hint">JPG or PNG, max 5 MB</string>
+    <string name="photo_choose_title">Add a photo</string>
+    <string name="photo_option_camera">Take a photo</string>
+    <string name="photo_option_gallery">Choose from gallery</string>
+    <string name="checkbox_confirm">The data I entered is accurate</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_submit_complaint">Submit Complaint</string>
+    <string name="report_submitted">Report submitted</string>
+
+    <!-- My reports -->
+    <string name="my_reports_title">My Report</string>
+    <string name="my_reports_title_accent">Report</string>
+
+    <!-- Profile -->
+    <string name="profile_title">User Profile</string>
+    <string name="profile_title_accent">Profile</string>
+    <string name="label_role">Role</string>
+    <string name="btn_logout">Log Out</string>
+
+    <!-- Report detail -->
+    <string name="back_to_history">Back to history</string>
+    <string name="back_to_reports">Back to reports</string>
+    <string name="back_to_report">Back to report</string>
+    <string name="step_sent">Sent</string>
+    <string name="step_in_progress">In progress</string>
+    <string name="step_done">Done</string>
+    <string name="card_my_report">My report</string>
+    <string name="card_report">Report</string>
+    <string name="label_reported">Reported</string>
+    <string name="label_reporter">Reporter</string>
+    <string name="label_contact">Contact</string>
+    <string name="photo_1">Photo 1</string>
+    <string name="from_technician">From the technician</string>
+    <string name="label_note">Note</string>
+    <string name="label_repair_photo">Repair photo</string>
+    <string name="no_note">No note added</string>
+    <string name="btn_start_repair">Start Repair</string>
+    <string name="btn_mark_completed">Mark as Completed</string>
+    <string name="status_updated">Status updated</string>
+
+    <!-- Technician -->
+    <string name="tech_home_title">All Reports</string>
+    <string name="tech_home_title_accent">Reports</string>
+    <string name="tech_home_subtitle">Most urgent first. New reports are highlighted.</string>
+    <string name="reported_by">by %1$s</string>
+    <string name="complete_title">Complete Repair</string>
+    <string name="complete_title_accent">Repair</string>
+    <string name="label_proof_photo">Proof Photo</string>
+    <string name="label_repair_note">Repair Note (optional)</string>
+    <string name="hint_repair_note">What did you fix?</string>
+    <string name="btn_mark_complete">Mark as Complete</string>
+    <string name="report_completed">Report marked as completed</string>
+
+    <!-- Accessibility -->
+    <string name="cd_app_logo">SpotFix logo</string>
+    <string name="cd_report_photo">Report photo</string>
+    <string name="cd_proof_photo">Repair proof photo</string>
+</resources>

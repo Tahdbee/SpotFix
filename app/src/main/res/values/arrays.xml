@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Position 0 is the placeholder. Validation treats it as "not chosen". -->
+    <string-array name="category_options">
+        <item>Select category</item>
+        <item>Wi-Fi or Internet</item>
+        <item>Air Conditioning (AC)</item>
+        <item>Electricity</item>
+        <item>Classroom equipment (projector, chairs, tables)</item>
+        <item>Water taps / dispenser</item>
+        <item>Restrooms/Toilets</item>
+        <item>Others</item>
+    </string-array>
+
+    <!-- TODO(Glory): replace with the real campus building names -->
+    <string-array name="building_options">
+        <item>Select building</item>
+        <item>Building A</item>
+        <item>Building B</item>
+        <item>Building C</item>
+        <item>Building D</item>
+    </string-array>
+</resources>

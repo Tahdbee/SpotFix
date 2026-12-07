@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crisp Ice Canvas (CSS 180deg) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="270"
+        android:startColor="@color/surface_white" android:centerColor="@color/alabaster_ice" android:endColor="@color/ice_mist" />
+    
+</shape>
