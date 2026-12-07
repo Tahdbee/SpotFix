@@ -41,16 +41,18 @@ enum EventType {
 }
 
 model User {
-  id           Uuid         @id @onCreate(uuid())
-  fullName     String       @map("full_name")
-  email        String       @unique
-  passwordHash String       @map("password_hash")
-  role         Role
-  affiliation  Affiliation?
-  jobTitle     String?      @map("job_title")
-  isActive     Boolean      @default(true) @map("is_active")
-  createdAt    DateTime     @default(now()) @map("created_at")
-  lastLoginAt  DateTime?    @map("last_login_at")
+  id                    Uuid         @id @onCreate(uuid())
+  fullName              String       @map("full_name")
+  email                 String       @unique
+  passwordHash          String       @map("password_hash")
+  passwordChangeRequired Boolean     @default(false) @map("password_change_required")
+  sessionVersion        Int          @default(0) @map("session_version")
+  role                  Role
+  affiliation           Affiliation?
+  jobTitle              String?      @map("job_title")
+  isActive              Boolean      @default(true) @map("is_active")
+  createdAt             DateTime     @default(now()) @map("created_at")
+  lastLoginAt           DateTime?    @map("last_login_at")
 
   technicianProfile TechnicianProfile?
   reported          Complaint[] @relation("Reporter")

@@ -10,6 +10,7 @@ import {
   InvalidComplaintStatusTransitionError,
   transitionComplaintStatus,
 } from "@/lib/complaint-status-transitions";
+import { getTechnicianStatusUpdateError } from "@/lib/technician-status-validation";
 
 type ComplaintStatusRouteContext = {
   params: Promise<{ id: string }>;
@@ -17,6 +18,7 @@ type ComplaintStatusRouteContext = {
 
 type ComplaintStatusBody = {
   status: ComplaintStatusCode;
+  notes?: string;
 };
 
 type ComplaintStatusRow = QueryResultRow & {
@@ -35,15 +37,16 @@ function isComplaintStatusBody(value: unknown): value is ComplaintStatusBody {
   if (
     typeof value !== "object" ||
     value === null ||
-    Array.isArray(value) ||
-    !("status" in value)
+    Array.isArray(value)
   ) {
     return false;
   }
 
+  const body = value as Record<string, unknown>;
   return (
-    typeof value.status === "string" &&
-    requestedStatuses.some((status) => status === value.status)
+    typeof body.status === "string" &&
+    requestedStatuses.some((status) => status === body.status) &&
+    (body.notes === undefined || typeof body.notes === "string")
   );
 }
 
@@ -71,6 +74,17 @@ export async function PATCH(
   if (!isComplaintStatusBody(body)) {
     return NextResponse.json(
       { error: "Choose the next valid complaint status." },
+      { status: 400 },
+    );
+  }
+
+  const technicianUpdateError =
+    authorization.session.role === "technician"
+      ? getTechnicianStatusUpdateError(body.status, body.notes)
+      : null;
+  if (technicianUpdateError) {
+    return NextResponse.json(
+      { error: technicianUpdateError },
       { status: 400 },
     );
   }
@@ -131,21 +145,49 @@ export async function PATCH(
       );
     }
 
-    await transitionComplaintStatus(client, {
+    const progressNotes = body.notes?.trim() ?? "";
+    const historyNote =
+      progressNotes ||
+      (body.status === "closed"
+        ? "Complaint closed by Unit Head."
+        : `Status changed to ${complaintStatusLabels[body.status]} by assigned technician.`);
+    const historyEvent = await transitionComplaintStatus(client, {
       complaintId: id,
       from: complaint.status,
       to: body.status,
       actorId: authorization.session.userId,
-      notes:
-        body.status === "closed"
-          ? "Complaint closed by Unit Head."
-          : `Status changed to ${complaintStatusLabels[body.status]} by assigned technician.`,
+      notes: historyNote,
     });
+
+    if (
+      authorization.session.role === "technician" &&
+      body.status === "resolved"
+    ) {
+      await client.query(
+        `UPDATE complaints
+         SET resolution_note = $2
+         WHERE id = $1`,
+        [id, progressNotes],
+      );
+    }
 
     await client.query("COMMIT");
     transactionStarted = false;
     return NextResponse.json(
-      { complaint: { id, status: body.status } },
+      {
+        complaint: {
+          id,
+          status: body.status,
+          resolutionNote:
+            body.status === "resolved" ? progressNotes : undefined,
+        },
+        historyEvent: {
+          eventType: body.status === "closed" ? "closed" : "status_changed",
+          toStatus: body.status,
+          createdAt: historyEvent?.createdAt,
+          note: historyNote,
+        },
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

@@ -11,6 +11,8 @@ export type UnitHeadComplaint = {
   status: ComplaintStatusCode;
   priority: ComplaintPriorityCode | null;
   createdAt: Date;
+  assignedAt: Date | null;
+  slaHours: number | null;
   photoUrl: string | null;
   reporterName: string;
   category: string;
@@ -108,7 +110,9 @@ export async function listUnitHeadComplaints() {
        c.status,
        c.priority,
        c.created_at AS "createdAt",
+       c.assigned_at AS "assignedAt",
        c.photo_url AS "photoUrl",
+       categories.sla_hours AS "slaHours",
        reporter.full_name AS "reporterName",
        categories.name AS category,
        buildings.name AS building,
@@ -140,6 +144,7 @@ export async function getUnitHeadComplaint(id: string) {
        c.verification_note AS "verificationNote",
        reporter.full_name AS "reporterName",
        reporter.email AS "reporterEmail",
+       categories.sla_hours AS "slaHours",
        categories.name AS category,
        buildings.name AS building,
        COALESCE(rooms.name, c.room_label) AS room,

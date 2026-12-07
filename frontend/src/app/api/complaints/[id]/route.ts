@@ -155,7 +155,8 @@ export async function PATCH(
     const technicianResult = await client.query<{ fullName: string }>(
       `SELECT full_name AS "fullName"
        FROM users
-       WHERE id = $1 AND role = 'technician' AND is_active = TRUE`,
+       WHERE id = $1 AND role = 'technician' AND is_active = TRUE
+       FOR UPDATE`,
       [body.assignedTo],
     );
     const technician = technicianResult.rows[0];

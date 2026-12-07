@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { UnitHeadHeader } from "@/components/unit-head-header";
 import { UnitHeadTriagePanel } from "@/components/unit-head-triage-panel";
+import { UnitHeadCloseComplaint } from "@/components/unit-head-close-complaint";
 import { ComplaintPhotoGallery } from "@/components/complaint-photo-gallery";
 import { requirePageRole } from "@/lib/auth";
 import {
@@ -85,10 +86,10 @@ async function ProtectedComplaintDetail({ params }: ComplaintDetailPageProps) {
 
   return (
     <main className="unit-head-page">
-      <UnitHeadHeader fullName={profile.fullName} isDetail />
+      <UnitHeadHeader fullName={profile.fullName} activePage="complaints" />
 
       <section className="unit-head-detail-content">
-        <Link className="unit-head-back-link" href="/unit-head">
+        <Link className="unit-head-back-link" href="/unit-head/complaints">
           ← All Complaints
         </Link>
 
@@ -117,6 +118,10 @@ async function ProtectedComplaintDetail({ params }: ComplaintDetailPageProps) {
           </div>
         </div>
 
+        {complaint.status === "resolved" && (
+          <UnitHeadCloseComplaint complaintId={complaint.id} />
+        )}
+
         <div className="unit-head-detail-grid">
           <section className="unit-head-panel unit-head-description">
             <h2>Issue details</h2>
@@ -144,6 +149,7 @@ async function ProtectedComplaintDetail({ params }: ComplaintDetailPageProps) {
             complaintId={complaint.id}
             currentPriority={complaint.priority}
             currentTechnicianId={complaint.technicianId}
+            currentTechnicianName={complaint.technicianName}
             technicians={technicians}
           />
         </div>

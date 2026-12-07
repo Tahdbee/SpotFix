@@ -64,10 +64,14 @@ export async function transitionComplaintStatus(
            WHEN $3 = 'closed' THEN COALESCE(closed_at, NOW())
            ELSE closed_at
          END,
+         closed_by_id = CASE
+           WHEN $3 = 'closed' THEN $4
+           ELSE closed_by_id
+         END,
          updated_at = NOW()
      WHERE id = $1 AND status = $2
      RETURNING id`,
-    [complaintId, from, to],
+    [complaintId, from, to, actorId],
   );
   if (updateResult.rowCount !== 1) {
     throw new ComplaintStatusConflictError();
@@ -75,11 +79,13 @@ export async function transitionComplaintStatus(
 
   const eventType =
     to === "assigned" ? "assigned" : to === "closed" ? "closed" : "status_changed";
-  await client.query(
+  const historyResult = await client.query<{ createdAt: Date }>(
     `INSERT INTO status_history (
        id, complaint_id, event_type, from_status, to_status, actor_id, notes, created_at
      )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())`,
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+     RETURNING created_at AS "createdAt"`,
     [randomUUID(), complaintId, eventType, from, to, actorId, notes],
   );
+  return historyResult.rows[0];
 }

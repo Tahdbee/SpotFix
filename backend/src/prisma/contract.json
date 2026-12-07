@@ -1195,6 +1195,13 @@
                   }
                 }
               },
+              "passwordChangeRequired": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "passwordHash": {
                 "nullable": false,
                 "type": {
@@ -1213,6 +1220,13 @@
                   "entityName": "Role",
                   "namespaceId": "public",
                   "plane": "domain"
+                }
+              },
+              "sessionVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               }
             },
@@ -1350,11 +1364,17 @@
                 "lastLoginAt": {
                   "column": "last_login_at"
                 },
+                "passwordChangeRequired": {
+                  "column": "password_change_required"
+                },
                 "passwordHash": {
                   "column": "password_hash"
                 },
                 "role": {
                   "column": "role"
+                },
+                "sessionVersion": {
+                  "column": "session_version"
                 }
               },
               "namespaceId": "public",
@@ -2344,6 +2364,15 @@
                     "precision": 3
                   }
                 },
+                "password_change_required": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "password_hash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2359,6 +2388,15 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "session_version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -2429,7 +2467,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "db745875a9a1268e7b002b5107517134f3c75d0fb23357abc49e09c0a2f653d5"
+    "storageHash": "11fb759f92ba7efe9929856add3a18ce888004eff48d257273a29d38fab19db7"
   },
   "execution": {
     "executionHash": "c5e05bf8617cb9e355a2714af5a6c576037193551e3beaf52effd801e7d83fbf",

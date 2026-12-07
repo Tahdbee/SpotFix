@@ -2,6 +2,7 @@ import { get, BlobNotFoundError } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
 import type { QueryResultRow } from "pg";
 import { authorizeApiRequest, getDatabasePool } from "@/lib/auth";
+import { canViewComplaintPhoto } from "@/lib/complaint-photo-access";
 import { complaintPhotoMimeTypes } from "@/lib/complaint-photos";
 
 type ComplaintPhotoRouteContext = {
@@ -12,6 +13,7 @@ type ComplaintPhotoRow = QueryResultRow & {
   pathname: string;
   mimeType: string;
   reporterId: string;
+  technicianId: string | null;
 };
 
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -22,6 +24,7 @@ export async function GET(
 ) {
   const authorization = await authorizeApiRequest(request, [
     "reporter",
+    "technician",
     "unit_head",
   ]);
   if (authorization.response) {
@@ -38,7 +41,8 @@ export async function GET(
       `SELECT
          attachments.file_url AS pathname,
          attachments.mime_type AS "mimeType",
-         complaints.reporter_id AS "reporterId"
+         complaints.reporter_id AS "reporterId",
+         complaints.assigned_to AS "technicianId"
        FROM complaint_attachments AS attachments
        JOIN complaints ON complaints.id = attachments.complaint_id
        WHERE complaints.id = $1 AND attachments.id = $2
@@ -46,10 +50,16 @@ export async function GET(
       [id, attachmentId],
     );
     const photo = result.rows[0];
+    if (!photo) {
+      return new NextResponse("Photo not found.", { status: 404 });
+    }
     if (
-      !photo ||
-      (authorization.session.role === "reporter" &&
-        photo.reporterId !== authorization.session.userId)
+      !canViewComplaintPhoto(
+        authorization.session.role,
+        authorization.session.userId,
+        photo.reporterId,
+        photo.technicianId,
+      )
     ) {
       return new NextResponse("Photo not found.", { status: 404 });
     }

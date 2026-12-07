@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requirePageRole } from "@/lib/auth";
-import { RoleLanding } from "@/components/role-landing";
+import { TechnicianWorkbench } from "@/components/technician-workbench";
+import { getTechnicianWorkbenchData } from "@/lib/technician-workbench";
 
 export const metadata: Metadata = {
   title: "Technician | SpotFix",
@@ -22,7 +23,15 @@ export default function TechnicianPage() {
 }
 
 async function ProtectedTechnicianPage() {
-  await requirePageRole("technician");
-
-  return <RoleLanding roleLabel="Technicians" />;
+  const session = await requirePageRole("technician");
+  const { profile, complaints } = await getTechnicianWorkbenchData(
+    session.userId,
+  );
+  return (
+    <TechnicianWorkbench
+      fullName={profile.fullName}
+      specialty={profile.specialty}
+      complaints={complaints}
+    />
+  );
 }

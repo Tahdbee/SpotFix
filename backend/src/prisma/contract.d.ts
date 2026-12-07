@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'db745875a9a1268e7b002b5107517134f3c75d0fb23357abc49e09c0a2f653d5'>;
+  StorageHashBase<'11fb759f92ba7efe9929856add3a18ce888004eff48d257273a29d38fab19db7'>;
 export type ExecutionHash =
   ExecutionHashBase<'c5e05bf8617cb9e355a2714af5a6c576037193551e3beaf52effd801e7d83fbf'>;
 export type ProfileHash =
@@ -515,8 +515,10 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['User']['isActive'];
     jobTitle: FieldOutputTypes['public']['User']['jobTitle'];
     lastLoginAt: FieldOutputTypes['public']['User']['lastLoginAt'];
+    passwordChangeRequired: FieldOutputTypes['public']['User']['passwordChangeRequired'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     role: FieldOutputTypes['public']['User']['role'];
+    sessionVersion: FieldOutputTypes['public']['User']['sessionVersion'];
     assignedTasks: public_Complaint[];
     attachments: public_ComplaintAttachment[];
     closed: public_Complaint[];
@@ -1298,6 +1300,16 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly password_change_required: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly password_hash: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1308,6 +1320,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly session_version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
@@ -2018,6 +2040,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly passwordChangeRequired: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly passwordHash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2025,6 +2051,10 @@ type ContractBase = Omit<
               readonly role: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sessionVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
@@ -2119,8 +2149,10 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'is_active' };
                 readonly jobTitle: { readonly column: 'job_title' };
                 readonly lastLoginAt: { readonly column: 'last_login_at' };
+                readonly passwordChangeRequired: { readonly column: 'password_change_required' };
                 readonly passwordHash: { readonly column: 'password_hash' };
                 readonly role: { readonly column: 'role' };
+                readonly sessionVersion: { readonly column: 'session_version' };
               };
             };
           };

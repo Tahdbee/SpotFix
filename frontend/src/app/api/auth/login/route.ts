@@ -14,6 +14,8 @@ type UserRecord = QueryResultRow & {
   id: string;
   role: string;
   password_hash: string;
+  sessionVersion: number;
+  passwordChangeRequired: boolean;
 };
 
 export async function POST(request: Request) {
@@ -50,7 +52,9 @@ export async function POST(request: Request) {
 
   try {
     const result = await getDatabasePool().query<UserRecord>(
-      `SELECT id, role, password_hash
+      `SELECT id, role, password_hash,
+              session_version AS "sessionVersion",
+              password_change_required AS "passwordChangeRequired"
        FROM users
        WHERE lower(email) = $1 AND is_active = TRUE
        LIMIT 2`,
@@ -70,11 +74,19 @@ export async function POST(request: Request) {
       );
     }
 
-    const token = await createSessionToken(user.id, user.role);
+    const token = await createSessionToken(
+      user.id,
+      user.role,
+      user.sessionVersion,
+    );
+    const redirectTo =
+      user.role === "technician" && user.passwordChangeRequired
+        ? "/technician/change-password"
+        : roleDestinations[user.role];
     const response = NextResponse.json(
       {
         user: { id: user.id, role: user.role },
-        redirectTo: roleDestinations[user.role],
+        redirectTo,
       },
       { headers: { "Cache-Control": "no-store" } },
     );
