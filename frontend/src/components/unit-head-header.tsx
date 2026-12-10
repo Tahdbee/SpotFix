@@ -4,13 +4,13 @@ import { LogoutForm } from "@/components/logout-form";
 type UnitHeadHeaderProps = {
   fullName: string;
   complaintCount?: number;
-  isDetail?: boolean;
+  activePage?: "overview" | "complaints" | "technicians";
 };
 
 export function UnitHeadHeader({
   fullName,
   complaintCount,
-  isDetail = false,
+  activePage = "overview",
 }: UnitHeadHeaderProps) {
   const initials = fullName
     .trim()
@@ -42,16 +42,40 @@ export function UnitHeadHeader({
       </Link>
 
       <nav className="unit-head-navigation" aria-label="Unit Head navigation">
-        {isDetail ? (
-          <Link className="unit-head-nav-current" href="/unit-head">
-            All Complaints
-          </Link>
-        ) : (
-          <span className="unit-head-nav-current" aria-current="page">
-            All Complaints
-            {complaintCount !== undefined && <small>{complaintCount}</small>}
-          </span>
-        )}
+        <Link
+          className={
+            activePage === "overview"
+              ? "unit-head-nav-current"
+              : "unit-head-nav-link"
+          }
+          href="/unit-head"
+          aria-current={activePage === "overview" ? "page" : undefined}
+        >
+          Overview
+        </Link>
+        <Link
+          className={
+            activePage === "complaints"
+              ? "unit-head-nav-current"
+              : "unit-head-nav-link"
+          }
+          href="/unit-head/complaints"
+          aria-current={activePage === "complaints" ? "page" : undefined}
+        >
+          All Complaints
+          {complaintCount !== undefined && <small>{complaintCount}</small>}
+        </Link>
+        <Link
+          className={
+            activePage === "technicians"
+              ? "unit-head-nav-current"
+              : "unit-head-nav-link"
+          }
+          href="/unit-head/technicians"
+          aria-current={activePage === "technicians" ? "page" : undefined}
+        >
+          Technicians
+        </Link>
       </nav>
 
       <div className="unit-head-header-actions">

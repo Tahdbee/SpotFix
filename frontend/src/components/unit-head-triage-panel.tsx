@@ -11,6 +11,7 @@ type UnitHeadTriagePanelProps = {
   complaintId: string;
   currentPriority: ComplaintPriorityCode | null;
   currentTechnicianId: string | null;
+  currentTechnicianName: string | null;
   technicians: UnitHeadTechnician[];
 };
 
@@ -32,12 +33,19 @@ export function UnitHeadTriagePanel({
   complaintId,
   currentPriority,
   currentTechnicianId,
+  currentTechnicianName,
   technicians,
 }: UnitHeadTriagePanelProps) {
   const [priority, setPriority] = useState(currentPriority ?? "");
   const [technicianId, setTechnicianId] = useState(currentTechnicianId ?? "");
   const [message, setMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [hasAssignment, setHasAssignment] = useState(
+    Boolean(currentPriority && currentTechnicianId),
+  );
+  const [isEditing, setIsEditing] = useState(
+    !(currentPriority && currentTechnicianId),
+  );
   const router = useRouter();
 
   async function saveAssignment(event: FormEvent<HTMLFormElement>) {
@@ -56,7 +64,7 @@ export function UnitHeadTriagePanel({
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ priority, assignedTechnicianId: technicianId }),
+          body: JSON.stringify({ priority, assignedTo: technicianId }),
         },
       );
       const result = (await response.json()) as UpdateResult;
@@ -68,6 +76,8 @@ export function UnitHeadTriagePanel({
       }
 
       setMessage("Priority and technician assignment saved.");
+      setHasAssignment(true);
+      setIsEditing(false);
       router.refresh();
     } catch {
       setMessage("Could not reach SpotFix. Check your connection and retry.");
@@ -79,76 +89,141 @@ export function UnitHeadTriagePanel({
   return (
     <section className="unit-head-panel unit-head-triage-panel">
       <div className="unit-head-panel-heading">
-        <h2>Triage &amp; Assignment</h2>
-        <span>Update priority and owner</span>
+        <h2>{hasAssignment ? "Current Assignment" : "Triage &amp; Assignment"}</h2>
+        <span>
+          {hasAssignment
+            ? "Review the assigned technician and priority"
+            : "Set priority and assign a technician"}
+        </span>
       </div>
-      <form className="unit-head-triage-form" onSubmit={saveAssignment}>
-        <fieldset className="unit-head-priority-choices">
-          <legend>Priority</legend>
-          <div>
-            {priorityOptions.map((option) => (
-              <label
-                className={[
-                  "unit-head-priority-choice",
-                  `unit-priority-${option.value}`,
-                  priority === option.value ? "is-selected" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                key={option.value}
-              >
-                <input
-                  type="radio"
-                  name="priority"
-                  value={option.value}
-                  checked={priority === option.value}
-                  onChange={() => setPriority(option.value)}
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
+      {hasAssignment && !isEditing ? (
+        <div className="unit-head-assignment-summary">
+          <div className="unit-head-assignment-fact">
+            <span>Assigned technician</span>
+            <strong>
+              {technicians.find((technician) => technician.id === technicianId)
+                ?.fullName ?? currentTechnicianName ?? "Assigned technician"}
+            </strong>
           </div>
-        </fieldset>
-
-        <div className="unit-head-technician-field">
-          <label htmlFor="assigned-technician">Assign technician</label>
-          <select
-            id="assigned-technician"
-            value={technicianId}
-            onChange={(event) => setTechnicianId(event.target.value)}
-            disabled={technicians.length === 0}
-          >
-            <option value="">Select a technician</option>
-            {technicians.map((technician) => (
-              <option key={technician.id} value={technician.id}>
-                {technician.fullName} · {technician.specialty}
-              </option>
-            ))}
-          </select>
-          {technicians.length === 0 && (
-            <small>No active technicians are available to assign.</small>
+          <div className="unit-head-assignment-fact">
+            <span>Priority</span>
+            <strong>
+              <span className={`unit-head-priority unit-priority-${priority}`}>
+                {priorityOptions.find((option) => option.value === priority)
+                  ?.label ?? priority}
+              </span>
+            </strong>
+          </div>
+          {message && (
+            <p className="unit-head-triage-message is-success" role="status">
+              {message}
+            </p>
           )}
-        </div>
-
-        {message && (
-          <p
-            className={`unit-head-triage-message ${
-              message.includes("saved") ? "is-success" : "is-error"
-            }`}
-            role={message.includes("saved") ? "status" : "alert"}
+          <button
+            className="unit-head-change-assignment"
+            type="button"
+            onClick={() => {
+              setMessage("");
+              setIsEditing(true);
+            }}
           >
-            {message}
-          </p>
-        )}
-
-        <button
-          className="unit-head-save-assignment"
-          type="submit"
-          disabled={isSaving || technicians.length === 0}
+            Change assignment
+          </button>
+        </div>
+      ) : (
+        <form
+          className="unit-head-triage-form"
+          id="unit-head-triage-form"
+          onSubmit={saveAssignment}
         >
-          {isSaving ? "Saving…" : "Save Priority & Assign"}
-        </button>
-      </form>
+          <fieldset className="unit-head-priority-choices">
+            <legend>Priority</legend>
+            <div>
+              {priorityOptions.map((option) => (
+                <label
+                  className={[
+                    "unit-head-priority-choice",
+                    `unit-priority-${option.value}`,
+                    priority === option.value ? "is-selected" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  key={option.value}
+                >
+                  <input
+                    type="radio"
+                    name="priority"
+                    value={option.value}
+                    checked={priority === option.value}
+                    onChange={() => setPriority(option.value)}
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="unit-head-technician-field">
+            <label htmlFor="assigned-technician">Assign technician</label>
+            <select
+              id="assigned-technician"
+              value={technicianId}
+              onChange={(event) => setTechnicianId(event.target.value)}
+              disabled={technicians.length === 0}
+            >
+              <option value="">Select a technician</option>
+              {technicians.map((technician) => (
+                <option key={technician.id} value={technician.id}>
+                  {technician.fullName} · {technician.specialty}
+                </option>
+              ))}
+            </select>
+            {technicians.length === 0 && (
+              <small>No active technicians are available to assign.</small>
+            )}
+          </div>
+
+          {message && (
+            <p
+              className={`unit-head-triage-message ${
+                message.includes("saved") ? "is-success" : "is-error"
+              }`}
+              role={message.includes("saved") ? "status" : "alert"}
+            >
+              {message}
+            </p>
+          )}
+
+          <div className="unit-head-assignment-actions">
+            {hasAssignment && (
+              <button
+                className="unit-head-cancel-assignment"
+                type="button"
+                disabled={isSaving}
+                onClick={() => {
+                  setPriority(currentPriority ?? "");
+                  setTechnicianId(currentTechnicianId ?? "");
+                  setMessage("");
+                  setIsEditing(false);
+                }}
+              >
+                Cancel
+              </button>
+            )}
+            <button
+              className="unit-head-save-assignment"
+              type="submit"
+              disabled={isSaving || technicians.length === 0}
+            >
+              {isSaving
+                ? "Saving…"
+                : hasAssignment
+                  ? "Save Changes"
+                  : "Save Priority & Assign"}
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

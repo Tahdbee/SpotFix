@@ -11,6 +11,9 @@ export type UnitHeadComplaint = {
   status: ComplaintStatusCode;
   priority: ComplaintPriorityCode | null;
   createdAt: Date;
+  assignedAt: Date | null;
+  slaHours: number | null;
+  photoUrl: string | null;
   reporterName: string;
   category: string;
   building: string;
@@ -40,6 +43,11 @@ export type UnitHeadComplaintEvent = {
   note: string | null;
 };
 
+export type UnitHeadComplaintAttachment = {
+  id: string;
+  fileName: string;
+};
+
 export type UnitHeadProfile = {
   fullName: string;
 };
@@ -53,6 +61,8 @@ export type UnitHeadTechnician = {
 type UnitHeadComplaintRow = QueryResultRow & UnitHeadComplaint;
 type UnitHeadComplaintDetailRow = QueryResultRow & UnitHeadComplaintDetail;
 type UnitHeadComplaintEventRow = QueryResultRow & UnitHeadComplaintEvent;
+type UnitHeadComplaintAttachmentRow = QueryResultRow &
+  UnitHeadComplaintAttachment;
 type UnitHeadProfileRow = QueryResultRow & UnitHeadProfile;
 type UnitHeadTechnicianRow = QueryResultRow & UnitHeadTechnician;
 
@@ -61,7 +71,7 @@ JOIN users AS reporter ON reporter.id = c.reporter_id
 JOIN categories ON categories.id = c.category_id
 JOIN buildings ON buildings.id = c.building_id
 LEFT JOIN rooms ON rooms.id = c.room_id
-LEFT JOIN users AS technician ON technician.id = c.assigned_technician_id`;
+LEFT JOIN users AS technician ON technician.id = c.assigned_to`;
 
 export async function getUnitHeadProfile(userId: string) {
   const result = await getDatabasePool().query<UnitHeadProfileRow>(
@@ -100,11 +110,14 @@ export async function listUnitHeadComplaints() {
        c.status,
        c.priority,
        c.created_at AS "createdAt",
+       c.assigned_at AS "assignedAt",
+       c.photo_url AS "photoUrl",
+       categories.sla_hours AS "slaHours",
        reporter.full_name AS "reporterName",
        categories.name AS category,
        buildings.name AS building,
        COALESCE(rooms.name, c.room_label) AS room,
-       c.assigned_technician_id AS "technicianId",
+       c.assigned_to AS "technicianId",
        technician.full_name AS "technicianName"
      ${complaintJoins}
      ORDER BY c.created_at DESC`,
@@ -122,6 +135,7 @@ export async function getUnitHeadComplaint(id: string) {
        c.status,
        c.priority,
        c.created_at AS "createdAt",
+       c.photo_url AS "photoUrl",
        c.assigned_at AS "assignedAt",
        c.started_at AS "startedAt",
        c.resolved_at AS "resolvedAt",
@@ -130,10 +144,11 @@ export async function getUnitHeadComplaint(id: string) {
        c.verification_note AS "verificationNote",
        reporter.full_name AS "reporterName",
        reporter.email AS "reporterEmail",
+       categories.sla_hours AS "slaHours",
        categories.name AS category,
        buildings.name AS building,
        COALESCE(rooms.name, c.room_label) AS room,
-       c.assigned_technician_id AS "technicianId",
+       c.assigned_to AS "technicianId",
        technician.full_name AS "technicianName"
      ${complaintJoins}
      WHERE c.id = $1
@@ -152,12 +167,24 @@ export async function listUnitHeadComplaintEvents(complaintId: string) {
        events.to_status AS "toStatus",
        events.created_at AS "createdAt",
        users.full_name AS "actorName",
-       events.note
+       events.notes AS note
      FROM status_history AS events
      JOIN users ON users.id = events.actor_id
      WHERE events.complaint_id = $1
      ORDER BY events.created_at ASC`,
     [complaintId],
   );
+  return result.rows;
+}
+
+export async function listUnitHeadComplaintAttachments(complaintId: string) {
+  const result =
+    await getDatabasePool().query<UnitHeadComplaintAttachmentRow>(
+      `SELECT id, file_name AS "fileName"
+       FROM complaint_attachments
+       WHERE complaint_id = $1
+       ORDER BY uploaded_at ASC, id ASC`,
+      [complaintId],
+    );
   return result.rows;
 }

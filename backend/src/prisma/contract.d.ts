@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8c80143819495f3800c8acc68b6b551b2fefffbf2157b1105b3d14eba46f6eb2'>;
+  StorageHashBase<'11fb759f92ba7efe9929856add3a18ce888004eff48d257273a29d38fab19db7'>;
 export type ExecutionHash =
   ExecutionHashBase<'c5e05bf8617cb9e355a2714af5a6c576037193551e3beaf52effd801e7d83fbf'>;
 export type ProfileHash =
@@ -423,7 +423,7 @@ export namespace Models {
   export type public_Complaint = {
     assignedAt: FieldOutputTypes['public']['Complaint']['assignedAt'];
     assignedById: FieldOutputTypes['public']['Complaint']['assignedById'];
-    assignedTechnicianId: FieldOutputTypes['public']['Complaint']['assignedTechnicianId'];
+    assignedTo: FieldOutputTypes['public']['Complaint']['assignedTo'];
     buildingId: FieldOutputTypes['public']['Complaint']['buildingId'];
     categoryId: FieldOutputTypes['public']['Complaint']['categoryId'];
     closedAt: FieldOutputTypes['public']['Complaint']['closedAt'];
@@ -431,6 +431,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Complaint']['createdAt'];
     description: FieldOutputTypes['public']['Complaint']['description'];
     id: FieldOutputTypes['public']['Complaint']['id'];
+    photoUrl: FieldOutputTypes['public']['Complaint']['photoUrl'];
     priority: FieldOutputTypes['public']['Complaint']['priority'];
     reporterId: FieldOutputTypes['public']['Complaint']['reporterId'];
     resolutionNote: FieldOutputTypes['public']['Complaint']['resolutionNote'];
@@ -483,7 +484,7 @@ export namespace Models {
     eventType: FieldOutputTypes['public']['ComplaintEvent']['eventType'];
     fromStatus: FieldOutputTypes['public']['ComplaintEvent']['fromStatus'];
     id: FieldOutputTypes['public']['ComplaintEvent']['id'];
-    note: FieldOutputTypes['public']['ComplaintEvent']['note'];
+    notes: FieldOutputTypes['public']['ComplaintEvent']['notes'];
     toStatus: FieldOutputTypes['public']['ComplaintEvent']['toStatus'];
     actor: public_User;
     complaint: public_Complaint;
@@ -514,8 +515,10 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['User']['isActive'];
     jobTitle: FieldOutputTypes['public']['User']['jobTitle'];
     lastLoginAt: FieldOutputTypes['public']['User']['lastLoginAt'];
+    passwordChangeRequired: FieldOutputTypes['public']['User']['passwordChangeRequired'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     role: FieldOutputTypes['public']['User']['role'];
+    sessionVersion: FieldOutputTypes['public']['User']['sessionVersion'];
     assignedTasks: public_Complaint[];
     attachments: public_ComplaintAttachment[];
     closed: public_Complaint[];
@@ -736,7 +739,7 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly assigned_technician_id: {
+                readonly assigned_to: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: true;
@@ -785,6 +788,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly photo_url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly priority: {
@@ -877,15 +886,15 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'complaints_assigned_technician_id_idx_5fd8c3da';
-                  readonly prefix: 'complaints_assigned_technician_id_idx';
-                  readonly columns: readonly ['assigned_technician_id'];
+                  readonly name: 'complaints_assigned_to_idx_7227a9a2';
+                  readonly prefix: 'complaints_assigned_to_idx';
+                  readonly columns: readonly ['assigned_to'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'complaints_assigned_technician_id_status_idx_25c7f4f6';
-                  readonly prefix: 'complaints_assigned_technician_id_status_idx';
-                  readonly columns: readonly ['assigned_technician_id', 'status'];
+                  readonly name: 'complaints_assigned_to_status_idx_a8e18727';
+                  readonly prefix: 'complaints_assigned_to_status_idx';
+                  readonly columns: readonly ['assigned_to', 'status'];
                   readonly unique: false;
                 },
                 {
@@ -954,7 +963,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'complaints';
-                    readonly columns: readonly ['assigned_technician_id'];
+                    readonly columns: readonly ['assigned_to'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -1114,7 +1123,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly note: {
+                readonly notes: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1291,6 +1300,16 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly password_change_required: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly password_hash: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1301,6 +1320,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly session_version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
@@ -1489,7 +1518,7 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly assignedTechnicianId: {
+              readonly assignedTo: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
@@ -1528,6 +1557,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly photoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly priority: {
                 readonly nullable: true;
@@ -1678,7 +1711,7 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['assignedTechnicianId'];
+                  readonly localFields: readonly ['assignedTo'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -1689,7 +1722,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly assignedAt: { readonly column: 'assigned_at' };
                 readonly assignedById: { readonly column: 'assigned_by_id' };
-                readonly assignedTechnicianId: { readonly column: 'assigned_technician_id' };
+                readonly assignedTo: { readonly column: 'assigned_to' };
                 readonly buildingId: { readonly column: 'building_id' };
                 readonly categoryId: { readonly column: 'category_id' };
                 readonly closedAt: { readonly column: 'closed_at' };
@@ -1697,6 +1730,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
+                readonly photoUrl: { readonly column: 'photo_url' };
                 readonly priority: { readonly column: 'priority' };
                 readonly reporterId: { readonly column: 'reporter_id' };
                 readonly resolutionNote: { readonly column: 'resolution_note' };
@@ -1819,7 +1853,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly note: {
+              readonly notes: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1861,7 +1895,7 @@ type ContractBase = Omit<
                 readonly eventType: { readonly column: 'event_type' };
                 readonly fromStatus: { readonly column: 'from_status' };
                 readonly id: { readonly column: 'id' };
-                readonly note: { readonly column: 'note' };
+                readonly notes: { readonly column: 'notes' };
                 readonly toStatus: { readonly column: 'to_status' };
               };
             };
@@ -2006,6 +2040,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly passwordChangeRequired: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly passwordHash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2013,6 +2051,10 @@ type ContractBase = Omit<
               readonly role: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sessionVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
@@ -2024,7 +2066,7 @@ type ContractBase = Omit<
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['assignedTechnicianId'];
+                  readonly targetFields: readonly ['assignedTo'];
                 };
               };
               readonly attachments: {
@@ -2107,8 +2149,10 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'is_active' };
                 readonly jobTitle: { readonly column: 'job_title' };
                 readonly lastLoginAt: { readonly column: 'last_login_at' };
+                readonly passwordChangeRequired: { readonly column: 'password_change_required' };
                 readonly passwordHash: { readonly column: 'password_hash' };
                 readonly role: { readonly column: 'role' };
+                readonly sessionVersion: { readonly column: 'session_version' };
               };
             };
           };

@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse, type NextRequest } from "next/server";
-import { jwtVerify, SignJWT } from "jose";
+import { jwtVerify, SignJWT, type JWTPayload } from "jose";
 import { Pool } from "pg";
 
 export const sessionCookieName = "spotfix_session";
@@ -19,6 +19,8 @@ export type UserRole = keyof typeof roleDestinations;
 export type AuthSession = {
   userId: string;
   role: UserRole;
+  sessionVersion: number;
+  passwordChangeRequired: boolean;
 };
 
 type ApiAuthorization =
@@ -61,8 +63,12 @@ function getSessionSecret() {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSessionToken(userId: string, role: UserRole) {
-  return new SignJWT({ role })
+export async function createSessionToken(
+  userId: string,
+  role: UserRole,
+  sessionVersion = 0,
+) {
+  return new SignJWT({ role, sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -103,19 +109,56 @@ export async function getSessionFromToken(
   }
 
   const secret = getSessionSecret();
+  let payload: JWTPayload;
   try {
-    const { payload } = await jwtVerify(token, secret, {
+    ({ payload } = await jwtVerify(token, secret, {
       algorithms: ["HS256"],
-    });
-
-    if (typeof payload.sub !== "string" || !isUserRole(payload.role)) {
-      return null;
-    }
-
-    return { userId: payload.sub, role: payload.role };
+    }));
   } catch {
     return null;
   }
+
+  if (
+    typeof payload.sub !== "string" ||
+    !isUserRole(payload.role) ||
+    typeof payload.sessionVersion !== "number" ||
+    !Number.isSafeInteger(payload.sessionVersion)
+  ) {
+    return null;
+  }
+
+  const result = await getDatabasePool().query<{
+    role: string;
+    isActive: boolean;
+    sessionVersion: number;
+    passwordChangeRequired: boolean;
+  }>(
+    `SELECT
+       role,
+       is_active AS "isActive",
+       session_version AS "sessionVersion",
+       password_change_required AS "passwordChangeRequired"
+     FROM users
+     WHERE id = $1
+     LIMIT 1`,
+    [payload.sub],
+  );
+  const user = result.rows[0];
+  if (
+    !user ||
+    !user.isActive ||
+    user.role !== payload.role ||
+    user.sessionVersion !== payload.sessionVersion
+  ) {
+    return null;
+  }
+
+  return {
+    userId: payload.sub,
+    role: payload.role,
+    sessionVersion: user.sessionVersion,
+    passwordChangeRequired: user.passwordChangeRequired,
+  };
 }
 
 export async function requirePageRole(role: UserRole) {
@@ -128,12 +171,17 @@ export async function requirePageRole(role: UserRole) {
     redirect(roleDestinations[session.role]);
   }
 
+  if (session.role === "technician" && session.passwordChangeRequired) {
+    redirect("/technician/change-password");
+  }
+
   return session;
 }
 
 export async function authorizeApiRequest(
   request: NextRequest,
   allowedRoles?: readonly UserRole[],
+  options: { allowPasswordChange?: boolean } = {},
 ): Promise<ApiAuthorization> {
   const token = request.cookies.get(sessionCookieName)?.value;
   const session = await getSessionFromToken(token);
@@ -153,6 +201,23 @@ export async function authorizeApiRequest(
       session: null,
       response: NextResponse.json(
         { error: "You do not have permission to access this resource." },
+        { status: 403 },
+      ),
+    };
+  }
+
+  if (
+    session.role === "technician" &&
+    session.passwordChangeRequired &&
+    !options.allowPasswordChange
+  ) {
+    return {
+      session: null,
+      response: NextResponse.json(
+        {
+          error: "Change your temporary password before continuing.",
+          code: "password_change_required",
+        },
         { status: 403 },
       ),
     };

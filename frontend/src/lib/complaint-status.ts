@@ -31,6 +31,24 @@ export const complaintStatusLabels: Record<
   closed: "Closed",
 };
 
+export const nextComplaintStatus: Record<
+  ComplaintStatusCode,
+  ComplaintStatusCode | null
+> = {
+  submitted: "assigned",
+  assigned: "in_progress",
+  in_progress: "resolved",
+  resolved: "closed",
+  closed: null,
+};
+
+export function isValidComplaintStatusTransition(
+  from: ComplaintStatusCode,
+  to: ComplaintStatusCode,
+) {
+  return nextComplaintStatus[from] === to;
+}
+
 export const complaintStatusClasses: Record<ComplaintStatus, string> = {
   Submitted: "student-submitted",
   Assigned: "student-assigned",

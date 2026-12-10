@@ -22,6 +22,7 @@ Before starting the frontend, create `frontend/.env.local` with the `DATABASE_UR
 ```env
 DATABASE_URL=<copy the value from backend/.env>
 AUTH_SECRET=<paste a newly generated secret>
+BLOB_READ_WRITE_TOKEN=<copy the token from your private Vercel Blob store>
 ```
 
 Generate a secret with:
@@ -32,7 +33,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 Keep `.env.local` private; it is ignored by Git. Set `DATABASE_URL` and `AUTH_SECRET` as environment variables in Vercel as well. Do not use a localhost database URL in the Vercel deployment.
 
-Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) to sign in. Login checks active users in the PostgreSQL `users` table and redirects reporters to `/student`, technicians to `/technician`, and unit heads to `/unit-head`. Registration creates active Reporter accounts in that table, hashes passwords, and signs the new account in. Sessions use an HTTP-only signed cookie. The Unit Head account must be provisioned directly in the deployed database; Unit Head-managed technician account creation is planned but not implemented yet. The reporter dashboard shows complaints and status updates belonging to the signed-in reporter; reporters can open each complaint to view its description and status history. The Unit Head portal lists all campus complaints, highlights new or unassigned reports, provides complaint details and lifecycle history, and allows Unit Heads to assign an active technician and priority. Reporters can submit facility complaints from `/student/submit`; submitted records receive a unique ticket number, initial status, and history event. The technician dashboard, technician work updates, and resolution verification/closure actions are not implemented yet.
+Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/login](http://localhost:3000/login) to sign in. Login checks active users in the PostgreSQL `users` table and redirects reporters to `/student`, technicians to `/technician`, and unit heads to `/unit-head`. Public registration creates active Reporter accounts only; Unit Heads manage technician accounts at `/unit-head/technicians`, including creating accounts, editing names/emails/specialties, setting temporary passwords, and deactivating/reactivating access. Technicians must replace temporary passwords at first sign-in; password hashes are never displayed, password resets invalidate existing sessions, and accounts with open assignments must have those tasks reassigned before deactivation. The opt-in seeder described below remains available for initial setup. Sessions use an HTTP-only signed cookie. The Unit Head account must be provisioned directly in the deployed database. The reporter dashboard shows complaints and status updates belonging to the signed-in reporter; reporters can open each complaint to view its description and status history. The Unit Head portal lists all campus complaints, highlights new or unassigned reports, provides complaint details and lifecycle history, and allows Unit Heads to assign an active technician and priority. Reporters can submit facility complaints from `/student/submit`; submitted records receive a unique ticket number, initial status, and history event. The technician workbench at `/technician` shows only tasks assigned to the signed-in technician, supports Assigned and In Progress queues, and includes a Completed view. Technicians can start work with optional progress notes and mark work Resolved with a required resolution note.
+
+Complaint photos are uploaded directly from the browser to a private Vercel Blob store, avoiding the serverless request-body limit. Create a private Blob store and set its read/write token as `BLOB_READ_WRITE_TOKEN` in `frontend/.env.local` and in the Vercel project's Environment Variables for each deployment environment. Do not commit the token. Reporters can attach up to three JPG/PNG images, each up to 5 MB. Photos are visible to the reporter who submitted the complaint, Unit Heads, and the technician currently assigned to that complaint.
 
 To deploy the frontend to Vercel, set the project's Root Directory to `frontend`. Use the default Next.js build settings.
 
@@ -96,6 +99,29 @@ npx prisma db migrate
 
 Replace `describe-your-change` with a short name for the schema change. Review the planned migration before applying it.
 
+### Sprint 2 starter accounts
+
+After applying migrations, seed one Unit Head and one or more technicians with the frontend's opt-in seeder. It reads account data from `frontend/.env.local`; no passwords are stored in migrations or committed files. Set `SPOTFIX_UNIT_HEAD_JSON` to an object with `fullName`, `email`, and a unique password (12–72 UTF-8 bytes). Set `SPOTFIX_TECHNICIANS_JSON` to a non-empty array of objects with those fields plus `specialty`. Passwords are hashed before insertion. Existing accounts are updated only when their role already matches; the seeder refuses to change a user's role.
+
+For example, the values should have these shapes (replace all placeholders and use unique passwords):
+
+```text
+SPOTFIX_UNIT_HEAD_JSON={"fullName":"Facilities Unit Head","email":"unit-head@example.edu","password":"replace-with-a-private-password"}
+SPOTFIX_TECHNICIANS_JSON=[{"fullName":"Technician One","email":"technician@example.edu","password":"replace-with-another-private-password","specialty":"HVAC"}]
+```
+
+Run from the frontend folder:
+
+```powershell
+npm run seed:accounts
+```
+
+The Sprint 2 migration adds `complaints.photo_url` and renames the existing assignment and status-history note columns to `assigned_to` and `notes`, preserving their data. Complaint submission stores the first uploaded photo path in `complaints.photo_url` and all photo metadata in `complaint_attachments`. Private Blob storage must be configured as described above before photo uploads are available.
+
+### Complaint status transitions
+
+Complaint status changes follow `Submitted -> Assigned -> In Progress -> Resolved -> Closed`. Unit Head assignment moves a complaint from Submitted to Assigned; the assigned technician can move it to In Progress and then Resolved; a Unit Head can close a Resolved complaint with `PATCH /api/complaints/:id/status`. Invalid or skipped transitions are rejected. Each successful transition updates the complaint and writes a `status_history` row with the actor and timestamp in the same transaction.
+
 ## Application status
 
-The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration, reporter complaint submission/listing/details, and a Unit Head portal for campus-wide complaint review, priority setting, and technician assignment. Password reset, the technician dashboard, and technician work updates/closure actions are still to be implemented.
+The backend contains the Prisma/PostgreSQL schema and migrations. The frontend supports role-based login and Reporter registration, reporter complaint submission/listing/details, a technician workbench for assigned repairs, and a Unit Head dashboard at `/unit-head` with complaint, category, priority, workload, and attention summaries. The Unit Head complaint queue is at `/unit-head/complaints`. Technician updates use the shared transition rules and record progress/resolution notes in `status_history`; Unit Heads can close a resolved complaint from its detail page after reviewing the technician's resolution.

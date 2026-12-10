@@ -2,16 +2,29 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { upload } from "@vercel/blob/client";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { LogoutForm } from "@/components/logout-form";
+import {
+  getComplaintPhotoSelectionError,
+  maxComplaintPhotoCount,
+  sanitizeComplaintPhotoFileName,
+  type ComplaintPhotoReference,
+} from "@/lib/complaint-photos";
 
 type ComplaintFormProps = {
   categories: string[];
   catalogError?: string;
+  reporterId: string;
   reporterName: string;
 };
 
-type FormFields = "category" | "building" | "room" | "description";
+type FormFields =
+  | "category"
+  | "building"
+  | "room"
+  | "description"
+  | "photos";
 type FieldErrors = Partial<Record<FormFields, string>>;
 
 type SubmissionResult = {
@@ -26,15 +39,19 @@ type SubmissionResult = {
 export function ComplaintForm({
   categories,
   catalogError,
+  reporterId,
   reporterName,
 }: ComplaintFormProps) {
   const [category, setCategory] = useState("");
   const [building, setBuilding] = useState("");
   const [room, setRoom] = useState("");
   const [description, setDescription] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoUploadStatus, setPhotoUploadStatus] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const initials = reporterName
     .trim()
@@ -53,6 +70,38 @@ export function ComplaintForm({
     setMessage("");
   }
 
+  function updatePhotos(event: ChangeEvent<HTMLInputElement>) {
+    const selectedPhotos = Array.from(event.currentTarget.files ?? []);
+    const error = getComplaintPhotoSelectionError(selectedPhotos);
+    if (error) {
+      setErrors((current) => ({ ...current, photos: error }));
+      event.currentTarget.value = "";
+      return;
+    }
+
+    setPhotos(selectedPhotos);
+    setErrors((current) => ({ ...current, photos: undefined }));
+    setMessage("");
+    event.currentTarget.value = "";
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index));
+    setErrors((current) => ({ ...current, photos: undefined }));
+    if (photoInputRef.current) photoInputRef.current.value = "";
+  }
+
+  async function cleanupUploadedPhotos(pathnames: string[]) {
+    const response = await fetch("/api/complaints/photos/upload", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pathnames }),
+    });
+    if (!response.ok) {
+      throw new Error("Temporary photos could not be removed.");
+    }
+  }
+
   async function submitComplaint(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -63,26 +112,52 @@ export function ComplaintForm({
     if (description.trim().length < 10) {
       nextErrors.description = "Describe the issue in at least 10 characters.";
     }
+    const photoError = getComplaintPhotoSelectionError(photos);
+    if (photoError) nextErrors.photos = photoError;
 
     setErrors(nextErrors);
     setMessage("");
     if (Object.keys(nextErrors).length > 0) return;
 
+    const uploadedPhotos: ComplaintPhotoReference[] = [];
+    let complaintRequestStarted = false;
     setIsSubmitting(true);
     try {
+      for (const [index, photo] of photos.entries()) {
+        setPhotoUploadStatus(`Uploading photo ${index + 1} of ${photos.length}…`);
+        const pathname = `complaint-photos/${reporterId}/${crypto.randomUUID()}-${sanitizeComplaintPhotoFileName(photo.name)}`;
+        const blob = await upload(pathname, photo, {
+          access: "private",
+          handleUploadUrl: "/api/complaints/photos/upload",
+        });
+        uploadedPhotos.push({ pathname: blob.pathname, fileName: photo.name });
+      }
+
+      const formData = new FormData();
+      formData.set("category", category);
+      formData.set("building", building.trim());
+      formData.set("room", room.trim());
+      formData.set("description", description.trim());
+      formData.set("photos", JSON.stringify(uploadedPhotos));
+      setPhotoUploadStatus("");
+
+      complaintRequestStarted = true;
       const response = await fetch("/api/complaints", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          category,
-          building: building.trim(),
-          room: room.trim(),
-          description: description.trim(),
-        }),
+        body: formData,
       });
       const result = (await response.json()) as SubmissionResult;
 
       if (!response.ok) {
+        if (uploadedPhotos.length > 0) {
+          try {
+            await cleanupUploadedPhotos(
+              uploadedPhotos.map((photo) => photo.pathname),
+            );
+          } catch (cleanupError) {
+            console.error("Could not remove temporary complaint photos.", cleanupError);
+          }
+        }
         setErrors(result.fieldErrors ?? {});
         setMessage(
           result.error ?? "Your complaint could not be submitted. Please try again.",
@@ -100,11 +175,20 @@ export function ComplaintForm({
       router.replace(
         `/student?submitted=${encodeURIComponent(result.complaint.ticketNo)}`,
       );
-    } catch {
-      setMessage(
-        "We could not reach SpotFix. Check your connection and try again.",
-      );
+    } catch (error) {
+      if (uploadedPhotos.length > 0 && !complaintRequestStarted) {
+        try {
+          await cleanupUploadedPhotos(
+            uploadedPhotos.map((photo) => photo.pathname),
+          );
+        } catch (cleanupError) {
+          console.error("Could not remove temporary complaint photos.", cleanupError);
+        }
+      }
+      console.error("Could not submit facility complaint.", error);
+      setMessage("We could not submit your complaint or upload its photos. Check your connection and try again.");
     } finally {
+      setPhotoUploadStatus("");
       setIsSubmitting(false);
     }
   }
@@ -266,6 +350,57 @@ export function ComplaintForm({
                   </div>
                 </div>
               </fieldset>
+
+              <div className="complaint-field">
+                <label
+                  className="complaint-photo-label"
+                  htmlFor="complaint-photos"
+                >
+                  Photos (optional)
+                </label>
+                <input
+                  ref={photoInputRef}
+                  id="complaint-photos"
+                  name="photos"
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  multiple
+                  aria-invalid={Boolean(errors.photos)}
+                  aria-describedby="photo-help"
+                  onChange={updatePhotos}
+                />
+                <small className="complaint-photo-help" id="photo-help">
+                  JPG or PNG, up to 5 MB each. Choose up to{" "}
+                  {maxComplaintPhotoCount} photos.
+                </small>
+                {errors.photos && (
+                  <small className="complaint-field-error" role="alert">
+                    {errors.photos}
+                  </small>
+                )}
+                {photos.length > 0 && (
+                  <ul className="complaint-photo-selection">
+                    {photos.map((photo, index) => (
+                      <li key={`${photo.name}-${photo.lastModified}-${index}`}>
+                        <span>
+                          {photo.name} ·{" "}
+                          {(photo.size / (1024 * 1024)).toFixed(1)} MB
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${photo.name}`}
+                          onClick={() => removePhoto(index)}
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {photoUploadStatus && (
+                  <small role="status">{photoUploadStatus}</small>
+                )}
+              </div>
 
               <div className="complaint-field">
                 <div className="complaint-description-label">

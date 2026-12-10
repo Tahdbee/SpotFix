@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { UnitHeadComplaintList } from "@/components/unit-head-complaint-list";
 import { UnitHeadHeader } from "@/components/unit-head-header";
+import { UnitHeadOverview } from "@/components/unit-head-overview";
 import { requirePageRole } from "@/lib/auth";
 import {
   getUnitHeadProfile,
   listUnitHeadComplaints,
+  listUnitHeadTechnicians,
 } from "@/lib/unit-head-complaints";
 
 export const metadata: Metadata = {
-  title: "All Complaints | SpotFix",
-  description: "Review facility complaints from across campus.",
+  title: "Facilities Overview | SpotFix",
+  description: "Campus complaint status, technician workload, and follow-up overview.",
 };
 
 export default function UnitHeadPage() {
@@ -18,7 +19,7 @@ export default function UnitHeadPage() {
     <Suspense
       fallback={
         <main className="unit-head-page" aria-busy="true">
-          Loading campus complaints…
+          Loading facilities overview…
         </main>
       }
     >
@@ -29,30 +30,20 @@ export default function UnitHeadPage() {
 
 async function ProtectedUnitHeadPage() {
   const session = await requirePageRole("unit_head");
-  const [complaints, profile] = await Promise.all([
+  const [complaints, profile, technicians] = await Promise.all([
     listUnitHeadComplaints(),
     getUnitHeadProfile(session.userId),
+    listUnitHeadTechnicians(),
   ]);
 
   return (
     <main className="unit-head-page">
       <UnitHeadHeader
+        activePage="overview"
         complaintCount={complaints.length}
         fullName={profile.fullName}
       />
-
-      <section className="unit-head-content">
-        <div className="unit-head-page-heading">
-          <div>
-            <p className="unit-head-eyebrow">Facilities administration</p>
-            <h1>
-              Facility complaints <em>queue</em>
-            </h1>
-            <p>Every report from every building, tracked in one place.</p>
-          </div>
-        </div>
-        <UnitHeadComplaintList complaints={complaints} />
-      </section>
+      <UnitHeadOverview complaints={complaints} technicians={technicians} />
     </main>
   );
 }

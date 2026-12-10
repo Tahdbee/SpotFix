@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { QueryResultRow } from "pg";
 import { LogoutForm } from "@/components/logout-form";
+import { ComplaintPhotoGallery } from "@/components/complaint-photo-gallery";
 import { getDatabasePool, requirePageRole } from "@/lib/auth";
 import {
   complaintStatusSteps,
@@ -24,6 +25,7 @@ type ComplaintDetailRow = QueryResultRow & {
   description: string;
   status: ComplaintStatusCode;
   createdAt: Date;
+  photoUrl: string | null;
   priority: string | null;
   category: string;
   building: string;
@@ -37,6 +39,11 @@ type ComplaintEventRow = QueryResultRow & {
   createdAt: Date;
   actor: string;
   note: string | null;
+};
+
+type ComplaintPhotoRow = QueryResultRow & {
+  id: string;
+  fileName: string;
 };
 
 function formatDate(date: Date) {
@@ -93,6 +100,7 @@ async function ProtectedComplaintDetail({
        c.status,
        c.priority,
        c.created_at AS "createdAt",
+       c.photo_url AS "photoUrl",
        categories.name AS category,
        buildings.name AS building,
        COALESCE(rooms.name, c.room_label) AS room
@@ -108,20 +116,29 @@ async function ProtectedComplaintDetail({
   if (!complaint) notFound();
   const currentStatusIndex = complaintStatusSteps.indexOf(complaint.status);
 
-  const eventsResult = await pool.query<ComplaintEventRow>(
+  const [eventsResult, photosResult] = await Promise.all([
+    pool.query<ComplaintEventRow>(
     `SELECT
        events.id,
        events.event_type AS "eventType",
        events.to_status AS "toStatus",
        events.created_at AS "createdAt",
        users.full_name AS actor,
-       events.note
+       events.notes AS note
      FROM status_history AS events
      JOIN users ON users.id = events.actor_id
      WHERE events.complaint_id = $1
      ORDER BY events.created_at ASC`,
-    [complaint.id],
-  );
+      [complaint.id],
+    ),
+    pool.query<ComplaintPhotoRow>(
+      `SELECT id, file_name AS "fileName"
+       FROM complaint_attachments
+       WHERE complaint_id = $1
+       ORDER BY uploaded_at ASC, id ASC`,
+      [complaint.id],
+    ),
+  ]);
 
   return (
     <main className="student-dashboard-page complaint-detail-page">
@@ -184,6 +201,11 @@ async function ProtectedComplaintDetail({
           >
             <h2 id="complaint-description-title">Description</h2>
             <p>{complaint.description}</p>
+            <ComplaintPhotoGallery
+              complaintId={complaint.id}
+              attachments={photosResult.rows}
+              legacyPhotoUrl={complaint.photoUrl}
+            />
           </section>
 
           <aside

@@ -884,6 +884,36 @@
   font-size: 10px;
 }
 
+.complaint-field input[type="file"] {
+  min-height: 45px;
+  padding: 8px 11px;
+  border-color: #dfe3ed;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.complaint-field input[type="file"]::file-selector-button {
+  margin-right: 8px;
+  padding: 4px 7px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #eee;
+  color: #202020;
+  cursor: pointer;
+  font: inherit;
+}
+
+.complaint-field .complaint-photo-label {
+  font-size: 12px;
+}
+
+.complaint-photo-help {
+  color: #718197;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 .complaint-field textarea {
   min-height: 125px;
   resize: vertical;
