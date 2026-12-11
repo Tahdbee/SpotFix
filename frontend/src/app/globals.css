@@ -212,7 +212,7 @@ button {
   grid-template-columns: 1.35fr 0.95fr;
   align-items: center;
   gap: 14px;
-  margin-top: auto;
+  margin-top: clamp(32px, 8vh, 72px);
 }
 
 .ticket-card,
