@@ -116,8 +116,9 @@ button {
   flex: 0 0 auto;
   grid-template-columns: 1.28fr 0.93fr;
   gap: 24px;
-  height: clamp(360px, calc(100svh - 79px), 720px);
-  margin-top: 10px;
+  height: auto;
+  min-height: 520px;
+  margin-top: 60px;
 }
 
 .story-panel {
@@ -175,7 +176,7 @@ button {
 .eyebrow {
   margin: 0 0 14px;
   color: #c4deee;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -203,7 +204,7 @@ button {
   max-width: 360px;
   margin: 15px 0 0;
   color: #d7e3ef;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -238,7 +239,7 @@ button {
 .ticket-number {
   color: #53647b;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 6px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -252,7 +253,7 @@ button {
   border-radius: 999px;
   background: #fff9e9;
   color: #8a5a00;
-  font-size: 6px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -265,7 +266,7 @@ button {
 
 .ticket-card h2 {
   margin: 5px 0 4px;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -277,7 +278,7 @@ button {
   margin: 0;
   overflow: hidden;
   color: #6a7c92;
-  font-size: 6px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -308,7 +309,7 @@ button {
 .ticket-footnote {
   margin: 3px 0 0;
   color: #6a7b90;
-  font-size: 6px;
+  font-size: 11px;
 }
 
 .tracking-card {
@@ -330,14 +331,14 @@ button {
 
 .tracking-card span {
   margin-top: 4px;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .tracking-card small {
   margin-top: 2px;
   color: #718198;
-  font-size: 6px;
+  font-size: 11px;
 }
 
 .workflow-strip {
@@ -353,7 +354,7 @@ button {
   background: rgb(255 255 255 / 95%);
   box-shadow: 0 7px 17px rgb(8 35 58 / 12%);
   color: #263d59;
-  font-size: 6px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -423,32 +424,32 @@ button {
 .auth-intro {
   margin: 6px 0 9px;
   color: #687b91;
-  font-size: 8px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .auth-fields {
   display: grid;
-  gap: 4px;
+  gap: 8px;
 }
 
 .auth-fields label {
   margin-top: 2px;
   color: #314760;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .auth-fields input {
   width: 100%;
-  height: 26px;
+  height: 42px;
   padding: 0 10px;
   border: 1px solid #dfeaf0;
   border-radius: 8px;
   outline: none;
   background: #f7fafb;
   color: #31435b;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .auth-fields input::placeholder {
@@ -472,7 +473,7 @@ button {
 
 .register-intro {
   margin: 5px 0 8px;
-  font-size: 7px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -483,14 +484,15 @@ button {
 
 .register-fields label {
   margin-top: 1px;
-  font-size: 6px;
+  color: #314760;
+  font-size: 12px;
 }
 
 .register-fields input {
   height: 24px;
   padding: 0 8px;
   border-radius: 7px;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .password-label-row {
@@ -545,7 +547,7 @@ button {
 .register-footer {
   margin: 11px 0 0;
   color: #718197;
-  font-size: 6px;
+  font-size: 11px;
   line-height: 1.4;
   text-align: center;
 }
@@ -568,7 +570,7 @@ button {
 
 .auth-secondary-link {
   color: #314761;
-  font-size: 7px;
+  font-size: 13px;
   text-decoration: none;
 }
 
@@ -578,13 +580,13 @@ button {
 
 .signin-button {
   width: 100%;
-  min-height: 27px;
+  min-height: 42px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(100deg, #0067a8, #005990);
   box-shadow: 0 6px 12px rgb(0 79 131 / 23%);
   color: #fff;
-  font-size: 8px;
+  font-size: 22px;
   font-weight: 700;
   transition:
     transform 150ms ease,
@@ -629,7 +631,7 @@ button {
   gap: 7px;
   margin: 0 0 5px;
   color: #718197;
-  font-size: 7px;
+  font-size: 11px;
 }
 
 .role-preview p::before,
@@ -652,7 +654,7 @@ button {
   border-radius: 999px;
   background: #edf6fa;
   color: #31516d;
-  font-size: 6px;
+  font-size: 11px;
   font-weight: 650;
 }
 
