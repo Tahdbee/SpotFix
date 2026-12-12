@@ -112,6 +112,9 @@ export function ComplaintForm({
     if (description.trim().length < 10) {
       nextErrors.description = "Describe the issue in at least 10 characters.";
     }
+    if (photos.length === 0) {
+      nextErrors.photos = "At least one photo is required.";
+    }
     const photoError = getComplaintPhotoSelectionError(photos);
     if (photoError) nextErrors.photos = photoError;
 
@@ -356,7 +359,7 @@ export function ComplaintForm({
                   className="complaint-photo-label"
                   htmlFor="complaint-photos"
                 >
-                  Photos (optional)
+                  Photos (required)
                 </label>
                 <input
                   ref={photoInputRef}
@@ -366,15 +369,15 @@ export function ComplaintForm({
                   accept="image/jpeg,image/png"
                   multiple
                   aria-invalid={Boolean(errors.photos)}
-                  aria-describedby="photo-help"
+                  aria-describedby= {errors.photos ? "photo-help photo-error" : "photo-help"}
                   onChange={updatePhotos}
                 />
                 <small className="complaint-photo-help" id="photo-help">
-                  JPG or PNG, up to 5 MB each. Choose up to{" "}
+                  JPG or PNG, up to 5 MB each. Required at least one photo. Choose up to{" "}
                   {maxComplaintPhotoCount} photos.
                 </small>
                 {errors.photos && (
-                  <small className="complaint-field-error" role="alert">
+                  <small className="complaint-field-error" id="photo-error" role="alert">
                     {errors.photos}
                   </small>
                 )}
