@@ -2,6 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import {
+  isComplaintAssignmentLocked,
+  type ComplaintStatusCode,
+} from "@/lib/complaint-status";
 import type {
   ComplaintPriorityCode,
   UnitHeadTechnician,
@@ -9,6 +13,7 @@ import type {
 
 type UnitHeadTriagePanelProps = {
   complaintId: string;
+  complaintStatus: ComplaintStatusCode;
   currentPriority: ComplaintPriorityCode | null;
   currentTechnicianId: string | null;
   currentTechnicianName: string | null;
@@ -31,11 +36,13 @@ type UpdateResult = {
 
 export function UnitHeadTriagePanel({
   complaintId,
+  complaintStatus,
   currentPriority,
   currentTechnicianId,
   currentTechnicianName,
   technicians,
 }: UnitHeadTriagePanelProps) {
+  const assignmentLocked = isComplaintAssignmentLocked(complaintStatus);
   const [priority, setPriority] = useState(currentPriority ?? "");
   const [technicianId, setTechnicianId] = useState(currentTechnicianId ?? "");
   const [message, setMessage] = useState("");
@@ -44,7 +51,7 @@ export function UnitHeadTriagePanel({
     Boolean(currentPriority && currentTechnicianId),
   );
   const [isEditing, setIsEditing] = useState(
-    !(currentPriority && currentTechnicianId),
+    !assignmentLocked && !(currentPriority && currentTechnicianId),
   );
   const router = useRouter();
 
@@ -89,46 +96,71 @@ export function UnitHeadTriagePanel({
   return (
     <section className="unit-head-panel unit-head-triage-panel">
       <div className="unit-head-panel-heading">
-        <h2>{hasAssignment ? "Current Assignment" : "Triage &amp; Assignment"}</h2>
-        <span>
+        <h2>
           {hasAssignment
-            ? "Review the assigned technician and priority"
-            : "Set priority and assign a technician"}
+            ? "Current Assignment"
+            : assignmentLocked
+              ? "Assignment Locked"
+              : "Triage &amp; Assignment"}
+        </h2>
+        <span>
+          {assignmentLocked
+            ? "Assignment is locked after work starts"
+            : hasAssignment
+              ? "Review the assigned technician and priority"
+              : "Set priority and assign a technician"}
         </span>
       </div>
-      {hasAssignment && !isEditing ? (
+      {(hasAssignment && !isEditing) || assignmentLocked ? (
         <div className="unit-head-assignment-summary">
-          <div className="unit-head-assignment-fact">
-            <span>Assigned technician</span>
-            <strong>
-              {technicians.find((technician) => technician.id === technicianId)
-                ?.fullName ?? currentTechnicianName ?? "Assigned technician"}
-            </strong>
-          </div>
-          <div className="unit-head-assignment-fact">
-            <span>Priority</span>
-            <strong>
-              <span className={`unit-head-priority unit-priority-${priority}`}>
-                {priorityOptions.find((option) => option.value === priority)
-                  ?.label ?? priority}
-              </span>
-            </strong>
-          </div>
+          {hasAssignment ? (
+            <>
+              <div className="unit-head-assignment-fact">
+                <span>Assigned technician</span>
+                <strong>
+                  {technicians.find(
+                    (technician) => technician.id === technicianId,
+                  )?.fullName ??
+                    currentTechnicianName ??
+                    "Assigned technician"}
+                </strong>
+              </div>
+              <div className="unit-head-assignment-fact">
+                <span>Priority</span>
+                <strong>
+                  <span className={`unit-head-priority unit-priority-${priority}`}>
+                    {priorityOptions.find((option) => option.value === priority)
+                      ?.label ?? priority}
+                  </span>
+                </strong>
+              </div>
+            </>
+          ) : (
+            <p>No assignment is recorded for this complaint.</p>
+          )}
+          {assignmentLocked && (
+            <p className="unit-head-assignment-locked" role="note">
+              This complaint has progressed beyond the assignment stage.
+              Assignment and priority can no longer be changed.
+            </p>
+          )}
           {message && (
             <p className="unit-head-triage-message is-success" role="status">
               {message}
             </p>
           )}
-          <button
-            className="unit-head-change-assignment"
-            type="button"
-            onClick={() => {
-              setMessage("");
-              setIsEditing(true);
-            }}
-          >
-            Change assignment
-          </button>
+          {!assignmentLocked && (
+            <button
+              className="unit-head-change-assignment"
+              type="button"
+              onClick={() => {
+                setMessage("");
+                setIsEditing(true);
+              }}
+            >
+              Change assignment
+            </button>
+          )}
         </div>
       ) : (
         <form

@@ -45,6 +45,8 @@ model User {
   fullName              String       @map("full_name")
   email                 String       @unique
   passwordHash          String       @map("password_hash")
+  failedLoginAttempts   Int          @default(0) @map("failed_login_attempts")
+  lockedUntil           DateTime?    @map("locked_until")
   passwordChangeRequired Boolean     @default(false) @map("password_change_required")
   sessionVersion        Int          @default(0) @map("session_version")
   role                  Role

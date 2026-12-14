@@ -46,11 +46,11 @@ button {
 
 .topbar {
   display: flex;
-  height: 30px;
-  flex: 0 0 30px;
+  height: 50px;
+  flex: 0 0 50px;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px;
+  padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 84%);
   border-radius: 999px;
   background: rgb(255 255 255 / 78%);
@@ -91,7 +91,7 @@ button {
   border-radius: 999px;
   background: #f5fbfd;
   color: #36506b;
-  font-size: 7px;
+  font-size: 10px;
   white-space: nowrap;
 }
 
@@ -430,7 +430,7 @@ button {
 
 .auth-fields {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .auth-fields label {
@@ -490,9 +490,9 @@ button {
 
 .register-fields input {
   height: 24px;
-  padding: 0 8px;
+  padding: 0 12px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .password-label-row {
@@ -508,19 +508,20 @@ button {
 
 .password-label-row span {
   color: #75869a;
-  font-size: 6px;
+  font-size: 9px;
 }
 
 .register-role-note {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-top: 18px;
-  padding: 6px 7px;
+  margin-top: 20px;
+  margin-bottom: 6px;
+  padding: 8px 9px;
   border-radius: 8px;
   background: #eaf5ed;
   color: #61786a;
-  font-size: 6px;
+  font-size: 9px;
   line-height: 1.35;
 }
 
@@ -570,7 +571,7 @@ button {
 
 .auth-secondary-link {
   color: #314761;
-  font-size: 13px;
+  font-size: 10px;
   text-decoration: none;
 }
 
@@ -586,7 +587,7 @@ button {
   background: linear-gradient(100deg, #0067a8, #005990);
   box-shadow: 0 6px 12px rgb(0 79 131 / 23%);
   color: #fff;
-  font-size: 22px;
+  font-size: 15px;
   font-weight: 700;
   transition:
     transform 150ms ease,
@@ -714,6 +715,10 @@ button {
   color: #15233b;
   font-size: clamp(26px, 5vw, 36px);
   letter-spacing: -0.045em;
+}
+
+.spotfix-logo-text {
+  font-size: 16px;
 }
 
 @media (max-width: 680px) {

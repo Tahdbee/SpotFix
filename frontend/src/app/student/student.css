@@ -112,6 +112,14 @@
   font-weight: 700;
 }
 
+.student-semester-description {
+  display: block;
+  margin-top: 0px;
+  color: #566a80;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .student-report-button span {
   font-size: 11px;
   line-height: 1;
@@ -290,7 +298,7 @@
 .student-card-eyebrow {
   margin: 0;
   color: #61758b;
-  font-size: 5px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -318,7 +326,7 @@
   display: block;
   margin-top: 5px;
   color: #1b2b45;
-  font-size: 14px;
+  font-size: 22px;
   letter-spacing: -0.04em;
   line-height: 1;
   white-space: nowrap;
@@ -327,7 +335,7 @@
 .student-update-message {
   margin: 5px 0 4px;
   color: #5f7389;
-  font-size: 6px;
+  font-size: 10px;
   line-height: 1.3;
 }
 

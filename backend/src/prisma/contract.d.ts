@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'11fb759f92ba7efe9929856add3a18ce888004eff48d257273a29d38fab19db7'>;
+  StorageHashBase<'95312d1aa5152be2ca7e48e6a9956ff299be37f49d0f0b84461929ac767c0b18'>;
 export type ExecutionHash =
   ExecutionHashBase<'c5e05bf8617cb9e355a2714af5a6c576037193551e3beaf52effd801e7d83fbf'>;
 export type ProfileHash =
@@ -510,11 +510,13 @@ export namespace Models {
     affiliation: FieldOutputTypes['public']['User']['affiliation'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
+    failedLoginAttempts: FieldOutputTypes['public']['User']['failedLoginAttempts'];
     fullName: FieldOutputTypes['public']['User']['fullName'];
     id: FieldOutputTypes['public']['User']['id'];
     isActive: FieldOutputTypes['public']['User']['isActive'];
     jobTitle: FieldOutputTypes['public']['User']['jobTitle'];
     lastLoginAt: FieldOutputTypes['public']['User']['lastLoginAt'];
+    lockedUntil: FieldOutputTypes['public']['User']['lockedUntil'];
     passwordChangeRequired: FieldOutputTypes['public']['User']['passwordChangeRequired'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     role: FieldOutputTypes['public']['User']['role'];
@@ -1265,6 +1267,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly failed_login_attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly full_name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1294,6 +1306,13 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly last_login_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly locked_until: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: true;
@@ -2016,6 +2035,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly failedLoginAttempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly fullName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2033,6 +2056,14 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly lastLoginAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly lockedUntil: {
                 readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -2144,11 +2175,13 @@ type ContractBase = Omit<
                 readonly affiliation: { readonly column: 'affiliation' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly email: { readonly column: 'email' };
+                readonly failedLoginAttempts: { readonly column: 'failed_login_attempts' };
                 readonly fullName: { readonly column: 'full_name' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'is_active' };
                 readonly jobTitle: { readonly column: 'job_title' };
                 readonly lastLoginAt: { readonly column: 'last_login_at' };
+                readonly lockedUntil: { readonly column: 'locked_until' };
                 readonly passwordChangeRequired: { readonly column: 'password_change_required' };
                 readonly passwordHash: { readonly column: 'password_hash' };
                 readonly role: { readonly column: 'role' };

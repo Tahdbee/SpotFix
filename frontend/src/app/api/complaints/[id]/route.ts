@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { PoolClient, QueryResultRow } from "pg";
 import { authorizeApiRequest, getDatabasePool } from "@/lib/auth";
-import type { ComplaintStatusCode } from "@/lib/complaint-status";
+import {
+  isComplaintAssignmentLocked,
+  type ComplaintStatusCode,
+} from "@/lib/complaint-status";
 import { transitionComplaintStatus } from "@/lib/complaint-status-transitions";
 import {
   getUnitHeadComplaint,
@@ -149,6 +152,15 @@ export async function PATCH(
       return NextResponse.json(
         { error: "Complaint not found." },
         { status: 404 },
+      );
+    }
+
+    if (isComplaintAssignmentLocked(complaint.status)) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+      return NextResponse.json(
+        { error: "Assignments cannot be changed after work has started." },
+        { status: 409 },
       );
     }
 

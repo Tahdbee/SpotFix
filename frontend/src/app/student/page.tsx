@@ -237,17 +237,17 @@ async function ProtectedStudentDashboard({
                   : "Reports awaiting or receiving attention."}
               </small>
             </div>
-            <div className="student-active-note">
+            {/* <div className="student-active-note">
               {activeCount === 0
                 ? "You’re all caught up. New reports will show here when they need attention."
                 : "Your active reports are being tracked here."}
-            </div>
+            </div> */}
           </article>
 
           <article className="student-summary-card student-semester-card">
             <p className="student-card-eyebrow">Resolved &amp; closed</p>
             <strong className="student-resolved-count">{resolvedCount}</strong>
-            <small>Completed complaints</small>
+            <p className="student-semester-description">Completed complaints</p>
           </article>
 
           <article className="student-summary-card student-update-card">
