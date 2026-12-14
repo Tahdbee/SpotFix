@@ -1,0 +1,428 @@
+[
+  {
+    "id": "renameColumn.complaints.assigned_technician_id",
+    "label": "Rename column \"complaints\".\"assigned_technician_id\" to \"assigned_to\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "assigned_to",
+        "table": "complaints"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"assigned_technician_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "complaints",
+          "assigned_technician_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"assigned_technician_id\" on \"complaints\""
+        }
+      },
+      {
+        "description": "ensure column \"assigned_to\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "complaints",
+          "assigned_to"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"assigned_to\" on \"complaints\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"assigned_technician_id\" to \"assigned_to\"",
+        "sql": "ALTER TABLE \"public\".\"complaints\" RENAME COLUMN \"assigned_technician_id\" TO \"assigned_to\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"assigned_to\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "complaints",
+          "assigned_to"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"assigned_to\" on \"complaints\""
+        }
+      },
+      {
+        "description": "verify column \"assigned_technician_id\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "complaints",
+          "assigned_technician_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"assigned_technician_id\" on \"complaints\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.public.complaints.complaints_assigned_technician_id_fkey.rename",
+    "label": "Rename foreign key \"complaints_assigned_technician_id_fkey\" to \"complaints_assigned_to_fkey\" on \"complaints\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "complaints_assigned_to_fkey",
+        "table": "complaints"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"complaints_assigned_technician_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaints_assigned_technician_id_fkey",
+          "public",
+          "\"public\".\"complaints\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaints_assigned_technician_id_fkey\" on \"complaints\""
+        }
+      },
+      {
+        "description": "ensure constraint \"complaints_assigned_to_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaints_assigned_to_fkey",
+          "public",
+          "\"public\".\"complaints\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaints_assigned_to_fkey\" on \"complaints\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename foreign key \"complaints_assigned_technician_id_fkey\" to \"complaints_assigned_to_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"complaints\" RENAME CONSTRAINT \"complaints_assigned_technician_id_fkey\" TO \"complaints_assigned_to_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"complaints_assigned_to_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaints_assigned_to_fkey",
+          "public",
+          "\"public\".\"complaints\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"complaints_assigned_to_fkey\" on \"complaints\""
+        }
+      },
+      {
+        "description": "verify constraint \"complaints_assigned_technician_id_fkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "complaints_assigned_technician_id_fkey",
+          "public",
+          "\"public\".\"complaints\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"complaints_assigned_technician_id_fkey\" on \"complaints\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.public.complaints.complaints_assigned_technician_id_idx_5fd8c3da.rename",
+    "label": "Rename index \"complaints_assigned_technician_id_idx_5fd8c3da\" to \"complaints_assigned_to_idx_7227a9a2\" on \"complaints\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "complaints_assigned_to_idx_7227a9a2",
+        "table": "complaints"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"complaints_assigned_technician_id_idx_5fd8c3da\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_technician_id_idx_5fd8c3da\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"complaints_assigned_technician_id_idx_5fd8c3da\""
+        }
+      },
+      {
+        "description": "ensure index \"complaints_assigned_to_idx_7227a9a2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_to_idx_7227a9a2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"complaints_assigned_to_idx_7227a9a2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename index \"complaints_assigned_technician_id_idx_5fd8c3da\" to \"complaints_assigned_to_idx_7227a9a2\"",
+        "sql": "ALTER INDEX \"public\".\"complaints_assigned_technician_id_idx_5fd8c3da\" RENAME TO \"complaints_assigned_to_idx_7227a9a2\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"complaints_assigned_to_idx_7227a9a2\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_to_idx_7227a9a2\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"complaints_assigned_to_idx_7227a9a2\""
+        }
+      },
+      {
+        "description": "verify index \"complaints_assigned_technician_id_idx_5fd8c3da\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_technician_id_idx_5fd8c3da\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"complaints_assigned_technician_id_idx_5fd8c3da\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.public.complaints.complaints_assigned_technician_id_status_idx_25c7f4f6.rename",
+    "label": "Rename index \"complaints_assigned_technician_id_status_idx_25c7f4f6\" to \"complaints_assigned_to_status_idx_a8e18727\" on \"complaints\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "complaints_assigned_to_status_idx_a8e18727",
+        "table": "complaints"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"complaints_assigned_technician_id_status_idx_25c7f4f6\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_technician_id_status_idx_25c7f4f6\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"complaints_assigned_technician_id_status_idx_25c7f4f6\""
+        }
+      },
+      {
+        "description": "ensure index \"complaints_assigned_to_status_idx_a8e18727\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_to_status_idx_a8e18727\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"complaints_assigned_to_status_idx_a8e18727\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename index \"complaints_assigned_technician_id_status_idx_25c7f4f6\" to \"complaints_assigned_to_status_idx_a8e18727\"",
+        "sql": "ALTER INDEX \"public\".\"complaints_assigned_technician_id_status_idx_25c7f4f6\" RENAME TO \"complaints_assigned_to_status_idx_a8e18727\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"complaints_assigned_to_status_idx_a8e18727\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_to_status_idx_a8e18727\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"complaints_assigned_to_status_idx_a8e18727\""
+        }
+      },
+      {
+        "description": "verify index \"complaints_assigned_technician_id_status_idx_25c7f4f6\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"complaints_assigned_technician_id_status_idx_25c7f4f6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"complaints_assigned_technician_id_status_idx_25c7f4f6\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "renameColumn.status_history.note",
+    "label": "Rename column \"status_history\".\"note\" to \"notes\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notes",
+        "table": "status_history"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"note\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "status_history",
+          "note"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"note\" on \"status_history\""
+        }
+      },
+      {
+        "description": "ensure column \"notes\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "status_history",
+          "notes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"notes\" on \"status_history\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"note\" to \"notes\"",
+        "sql": "ALTER TABLE \"public\".\"status_history\" RENAME COLUMN \"note\" TO \"notes\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "status_history",
+          "notes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"notes\" on \"status_history\""
+        }
+      },
+      {
+        "description": "verify column \"note\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "status_history",
+          "note"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"note\" on \"status_history\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.complaints.photo_url",
+    "label": "Add column \"photo_url\" to \"complaints\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "photo_url",
+        "table": "complaints"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"photo_url\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "complaints",
+          "photo_url"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"photo_url\" on \"complaints\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"photo_url\"",
+        "sql": "ALTER TABLE \"public\".\"complaints\" ADD COLUMN \"photo_url\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"photo_url\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "complaints",
+          "photo_url"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"photo_url\" on \"complaints\""
+        }
+      },
+      {
+        "description": "verify column \"photo_url\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "complaints",
+          "photo_url",
+          "text"
+        ]
+      }
+    ]
+  }
+]
