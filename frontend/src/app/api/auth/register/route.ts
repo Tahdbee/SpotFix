@@ -53,6 +53,7 @@ export async function POST(request: Request) {
 
   const fullName = body.fullName.trim();
   const email = body.email.trim().toLowerCase();
+  const allowedUniversityEmail = /^[^\s@]+@(?:student\.)?president\.ac\.id$/i.test(email);
   const password = body.password;
 
   if (
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
     /[\u0000-\u001f\u007f]/.test(fullName) ||
     email.length > 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !allowedUniversityEmail ||
     password.length < 8 ||
     password.length > 1024
   ) {

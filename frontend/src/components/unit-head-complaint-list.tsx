@@ -11,6 +11,7 @@ import type {
   ComplaintPriorityCode,
   UnitHeadComplaint,
 } from "@/lib/unit-head-complaints";
+import { sortComplaintsByPriorityDescending } from "@/lib/unit-head-complaint-priority";
 import {
   markComplaintViewed,
   useViewedComplaintIds,
@@ -56,6 +57,9 @@ export function UnitHeadComplaintList({
   const [statusFilter, setStatusFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
+  const [priorityOrder, setPriorityOrder] = useState<"default" | "descending">(
+    "default",
+  );
   const viewedComplaintIds = useViewedComplaintIds();
   const categories = useMemo(
     () => [...new Set(complaints.map((complaint) => complaint.category))].sort(),
@@ -81,6 +85,10 @@ export function UnitHeadComplaintList({
       (!priorityFilter || complaint.priority === priorityFilter)
     );
   });
+  const displayedComplaints =
+    priorityOrder === "descending"
+      ? sortComplaintsByPriorityDescending(filteredComplaints)
+      : filteredComplaints;
   const needsTriageCount = complaints.filter(
     (complaint) =>
       complaint.status === "submitted" || !complaint.technicianName,
@@ -101,6 +109,7 @@ export function UnitHeadComplaintList({
     setStatusFilter("");
     setCategoryFilter("");
     setPriorityFilter("");
+    setPriorityOrder("default");
   }
 
   return (
@@ -174,6 +183,25 @@ export function UnitHeadComplaintList({
             </select>
           </label>
 
+          <label className="unit-head-filter">
+            <span>Priority order</span>
+            <select
+              value={priorityOrder}
+              onChange={(event) =>
+                setPriorityOrder(
+                  event.target.value === "descending"
+                    ? "descending"
+                    : "default",
+                )
+              }
+            >
+              <option value="default">Default</option>
+              <option value="descending">
+                Descending
+              </option>
+            </select>
+          </label>
+
           <button
             className="unit-head-reset"
             type="button"
@@ -199,7 +227,7 @@ export function UnitHeadComplaintList({
               </tr>
             </thead>
             <tbody>
-              {filteredComplaints.map((complaint) => {
+              {displayedComplaints.map((complaint) => {
                 const isNewOrUnassigned =
                   complaint.status === "submitted" || !complaint.technicianName;
                 const status = complaintStatusLabels[complaint.status];

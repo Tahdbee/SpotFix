@@ -147,6 +147,7 @@ async function ProtectedComplaintDetail({ params }: ComplaintDetailPageProps) {
 
           <UnitHeadTriagePanel
             complaintId={complaint.id}
+            complaintStatus={complaint.status}
             currentPriority={complaint.priority}
             currentTechnicianId={complaint.technicianId}
             currentTechnicianName={complaint.technicianName}

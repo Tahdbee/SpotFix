@@ -244,7 +244,9 @@ export async function POST(request: NextRequest) {
       fieldErrors.photoUrl = "Enter a valid http or https photo URL.";
     }
   }
-  if (
+  if (photos.length === 0) {
+    fieldErrors.photos = "At least one photo is required.";
+  } else if (
     photos.length > maxComplaintPhotoCount ||
     new Set(photos.map((photo) => photo.pathname)).size !== photos.length ||
     photos.some(

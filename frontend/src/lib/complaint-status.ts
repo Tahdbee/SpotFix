@@ -49,6 +49,12 @@ export function isValidComplaintStatusTransition(
   return nextComplaintStatus[from] === to;
 }
 
+export function isComplaintAssignmentLocked(status: ComplaintStatusCode) {
+  return (
+    status === "in_progress" || status === "resolved" || status === "closed"
+  );
+}
+
 export const complaintStatusClasses: Record<ComplaintStatus, string> = {
   Submitted: "student-submitted",
   Assigned: "student-assigned",

@@ -89,7 +89,7 @@ export function TechnicianPasswordChange() {
             value={confirmPassword}
           />
         </label>
-        <small>Use 12–72 UTF-8 bytes. Do not share your password with anyone.</small>
+        <small>Use 12-72 UTF-8 bytes. Do not share your password with anyone.</small>
         {error && <p className="technician-password-error" role="alert">{error}</p>}
         <button disabled={saving} type="submit">
           {saving ? "Updating password…" : "Change password"}

@@ -104,7 +104,7 @@ export function LoginCard() {
         </button>
       </form>
 
-      <div className="role-preview">
+      {/* <div className="role-preview">
         <p>Quick role preview (UAT)</p>
         <div className="role-list" aria-label="Example user roles">
           {roles.map((role) => (
@@ -116,7 +116,7 @@ export function LoginCard() {
             </span>
           ))}
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }
