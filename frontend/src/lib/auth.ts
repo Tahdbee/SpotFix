@@ -39,9 +39,9 @@ export function isUserRole(value: unknown): value is UserRole {
 }
 
 export function getDatabasePool() {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured.");
+    throw new Error("DATABASE_URL_POOLED or DATABASE_URL is not configured.");
   }
 
   if (!globalForAuth.spotfixPool) {

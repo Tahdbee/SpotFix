@@ -173,10 +173,7 @@ async function ProtectedStudentDashboard({
     <main className="student-dashboard-page">
       <header className="student-topbar">
         <Link className="student-brand" href="/" aria-label="SpotFix home">
-          <span className="student-brand-mark" aria-hidden="true">
             <SpotfixLogo />
-          </span>
-          <span>SpotFix</span>
         </Link>
 
         <nav className="student-navigation" aria-label="Student navigation">
