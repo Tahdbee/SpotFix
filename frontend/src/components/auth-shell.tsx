@@ -12,7 +12,7 @@ export function AuthShell({ children, labelledBy }: AuthShellProps) {
     <main className="page-shell">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="SpotFix home">
-          <SpotfixLogo/>
+          <SpotfixLogo />
         </Link>
 
         <div className="campus-badge">

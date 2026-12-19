@@ -24,7 +24,7 @@ export function UnitHeadHeader({
   return (
     <header className="unit-head-topbar">
       <Link className="unit-head-brand" href="/" aria-label="SpotFix home">
-        <SpotfixLogo/>
+        <SpotfixLogo />
       </Link>
 
       <nav className="unit-head-navigation" aria-label="Unit Head navigation">

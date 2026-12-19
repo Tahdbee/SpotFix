@@ -590,8 +590,7 @@
     gap: 6px;
   }
 
-  .student-profile-details,
-  .student-logout-button {
+  .student-profile-details {
     display: none;
   }
 
@@ -1481,5 +1480,275 @@
 
   .complaint-progress-step {
     font-size: 8px;
+  }
+}
+
+@media (max-width: 680px) {
+  .student-topbar {
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .student-brand {
+    font-size: 13px;
+  }
+
+  .student-current-nav,
+  .student-report-button,
+  .student-logout-button {
+    min-height: 34px;
+    font-size: 12px;
+  }
+
+  .student-report-button span {
+    font-size: 15px;
+  }
+
+  .student-profile-avatar {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+    font-size: 10px;
+  }
+
+  .student-portal-label {
+    font-size: 11px;
+  }
+
+  .student-submission-confirmation {
+    font-size: 13px;
+  }
+
+  .student-active-count > span {
+    font-size: 13px;
+  }
+
+  .student-active-count > small {
+    font-size: 11px;
+  }
+
+  .student-active-note {
+    font-size: 13px;
+  }
+
+  .student-card-eyebrow {
+    font-size: 12px;
+  }
+
+  .student-semester-card > small,
+  .student-update-message {
+    font-size: 12px;
+  }
+
+  .student-list-title {
+    font-size: 13px;
+  }
+
+  .student-result-controls {
+    font-size: 12px;
+  }
+
+  .student-empty-state h3 {
+    font-size: 15px;
+  }
+
+  .student-empty-state p,
+  .student-empty-report-link {
+    font-size: 13px;
+  }
+
+  .student-complaint-number,
+  .student-complaint-date {
+    font-size: 12px;
+  }
+
+  .student-complaint-details h2 {
+    font-size: 14px;
+  }
+
+  .student-complaint-details p {
+    font-size: 12px;
+  }
+
+  .student-category,
+  .student-status-badge {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .student-report-button {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 760px) {
+  .complaint-page .student-brand {
+    font-size: 13px;
+  }
+
+  .complaint-page .student-current-nav,
+  .complaint-page .student-report-button,
+  .complaint-page .student-logout-button {
+    min-height: 30px;
+    font-size: 13px;
+  }
+
+  .complaint-heading .student-portal-label {
+    font-size: 12px;
+  }
+
+  .complaint-heading > p:last-child {
+    font-size: 14px;
+  }
+
+  .complaint-panel-heading p,
+  .complaint-required-note {
+    font-size: 13px;
+  }
+
+  .complaint-field label,
+  .complaint-location-fields legend {
+    font-size: 13px;
+  }
+
+  .complaint-location-grid .complaint-field label {
+    font-size: 12px;
+  }
+
+  .complaint-field input,
+  .complaint-field select,
+  .complaint-field textarea {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .complaint-field textarea {
+    min-height: 140px;
+  }
+
+  .complaint-field input[type="file"] {
+    min-height: 52px;
+    font-size: 14px;
+  }
+
+  .complaint-field .complaint-photo-label {
+    font-size: 14px;
+  }
+
+  .complaint-photo-help {
+    font-size: 13px;
+  }
+
+  .complaint-description-label > small,
+  .complaint-description-foot > small:last-child,
+  .complaint-field-error {
+    font-size: 12px;
+  }
+
+  .complaint-alert {
+    font-size: 13px;
+  }
+
+  .complaint-cancel-link,
+  .complaint-submit-button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .complaint-preview-topline,
+  .complaint-preview-topline .student-status-badge {
+    font-size: 12px;
+  }
+
+  .complaint-preview-card h2 {
+    font-size: 14px;
+  }
+
+  .complaint-preview-location {
+    font-size: 13px;
+  }
+
+  .complaint-preview-category {
+    font-size: 12px;
+  }
+
+  .complaint-tips-card h2 {
+    font-size: 14px;
+  }
+
+  .complaint-tips-card li strong,
+  .complaint-tips-card li span {
+    font-size: 12px;
+  }
+
+  .complaint-detail-back {
+    font-size: 13px;
+  }
+
+  .complaint-detail-ticket {
+    font-size: 12px;
+  }
+
+  .complaint-detail-heading > .student-status-badge {
+    font-size: 12px;
+  }
+
+  .complaint-description-panel p {
+    font-size: 14px;
+  }
+
+  .complaint-facts-panel dt {
+    font-size: 12px;
+  }
+
+  .complaint-facts-panel dd {
+    font-size: 13px;
+  }
+
+  .complaint-history-heading > span {
+    font-size: 12px;
+  }
+
+  .complaint-history-entry strong {
+    font-size: 13px;
+  }
+
+  .complaint-history-entry span,
+  .complaint-history-list time,
+  .complaint-history-entry p {
+    font-size: 12px;
+  }
+
+  .complaint-history-empty {
+    font-size: 13px;
+  }
+
+  .complaint-progress-step {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .student-topbar,
+  .complaint-page .student-topbar {
+    height: auto;
+    flex-basis: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+    padding: 6px 8px;
+    border-radius: 20px;
+  }
+
+  .student-navigation,
+  .complaint-page .student-navigation {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .student-header-actions {
+    grid-column: 2;
+    grid-row: 1;
   }
 }

@@ -216,7 +216,7 @@ export function TechnicianWorkbench({
     <main className="technician-page">
       <header className="technician-topbar">
         <Link className="technician-brand" href="/" aria-label="SpotFix home">
-          <SpotfixLogo/>
+          <SpotfixLogo />
         </Link>
 
         <nav className="technician-navigation" aria-label="Technician tasks">

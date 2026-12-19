@@ -71,6 +71,7 @@ export function UnitHeadComplaintList({
       complaint.ticketNo,
       complaint.title,
       complaint.reporterName,
+      complaint.technicianName,
       complaint.building,
       complaint.room,
     ]
@@ -132,7 +133,7 @@ export function UnitHeadComplaintList({
             <span aria-hidden="true">⌕</span>
             <input
               type="search"
-              placeholder="Search by ticket, reporter, or location"
+              placeholder="Search by ticket, reporter, technician, or location"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />

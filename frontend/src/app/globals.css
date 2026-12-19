@@ -924,3 +924,102 @@ button {
   font-size: 11px;
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 680px) {
+  .brand,
+  .campus-badge {
+    font-size: 13px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+  }
+
+  .story-description {
+    font-size: 14px;
+  }
+
+  .ticket-number,
+  .ticket-status,
+  .ticket-card h2,
+  .ticket-location,
+  .ticket-footnote {
+    font-size: 12px;
+  }
+
+  .tracking-card span {
+    font-size: 14px;
+  }
+
+  .tracking-card small {
+    font-size: 12px;
+  }
+
+  .workflow-strip {
+    font-size: 13px;
+  }
+
+  .auth-card h2 {
+    font-size: 24px;
+  }
+
+  .auth-intro {
+    font-size: 14px;
+  }
+
+  .auth-fields label,
+  .auth-secondary-link,
+  .role-preview p {
+    font-size: 13px;
+  }
+
+  .auth-fields input {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .signin-button {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .auth-error {
+    font-size: 13px;
+  }
+
+  .role-chip {
+    font-size: 13px;
+  }
+
+  .register-fields label {
+    font-size: 13px;
+  }
+
+  .register-fields input {
+    height: 42px;
+    font-size: 14px;
+  }
+
+  .register-button {
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .register-role-note,
+  .register-role-note .role-chip,
+  .register-footer,
+  .password-label-row span {
+    font-size: 13px;
+  }
+
+  .role-logout-button {
+    min-height: 40px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ticket-status {
+    font-size: 11px;
+  }
+}

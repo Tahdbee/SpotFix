@@ -628,8 +628,7 @@
     grid-row: 1;
   }
 
-  .technician-header-actions .student-profile-details,
-  .technician-logout {
+  .technician-header-actions .student-profile-details {
     display: none;
   }
 
@@ -801,5 +800,175 @@
 
   .technician-password-panel {
     padding: 20px;
+  }
+}
+
+@media (max-width: 620px) {
+  .technician-brand {
+    font-size: 14px;
+  }
+
+  .technician-navigation button {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .technician-navigation small {
+    font-size: 11px;
+  }
+
+  .technician-logout {
+    min-height: 34px;
+    font-size: 13px;
+  }
+
+  .technician-eyebrow {
+    font-size: 12px;
+  }
+
+  .technician-summary-pill {
+    font-size: 12px;
+  }
+
+  .technician-filters button {
+    min-height: 38px;
+    font-size: 12px;
+  }
+
+  .technician-filters small {
+    font-size: 11px;
+  }
+
+  .technician-task-card-top strong {
+    font-size: 12px;
+  }
+
+  .technician-task-card-top time {
+    font-size: 11px;
+  }
+
+  .technician-task-title {
+    font-size: 14px;
+  }
+
+  .technician-task-location,
+  .technician-priority,
+  .technician-task-card .technician-status {
+    font-size: 12px;
+  }
+
+  .technician-empty-list {
+    font-size: 13px;
+  }
+
+  .technician-detail-header > div > span {
+    font-size: 12px;
+  }
+
+  .technician-photo-placeholder {
+    font-size: 12px;
+  }
+
+  .technician-detail-body > h3 {
+    font-size: 16px;
+  }
+
+  .technician-reporter-line {
+    font-size: 12px;
+  }
+
+  .technician-description {
+    font-size: 14px;
+  }
+
+  .technician-progress li {
+    font-size: 12px;
+  }
+
+  .technician-update-form label {
+    font-size: 12px;
+  }
+
+  .technician-update-form textarea {
+    min-height: 96px;
+    font-size: 14px;
+  }
+
+  .technician-update-form > small,
+  .technician-form-actions > span {
+    font-size: 11px;
+  }
+
+  .technician-feedback {
+    font-size: 12px;
+  }
+
+  .technician-form-actions button {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .technician-history-heading h3 {
+    font-size: 12px;
+  }
+
+  .technician-history-heading > span {
+    font-size: 11px;
+  }
+
+  .technician-history li {
+    font-size: 12px;
+  }
+
+  .technician-empty-history {
+    font-size: 12px;
+  }
+
+  .technician-no-selection p {
+    font-size: 13px;
+  }
+
+  .technician-password-page .technician-topbar > p {
+    font-size: 13px;
+  }
+
+  .technician-password-panel > div > p:last-child {
+    font-size: 14px;
+  }
+
+  .technician-password-panel label {
+    font-size: 13px;
+  }
+
+  .technician-password-panel input {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .technician-password-panel form > small {
+    font-size: 12px;
+  }
+
+  .technician-password-panel button {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .technician-password-error {
+    font-size: 13px;
+  }
+
+  .technician-attachments h3 {
+    font-size: 13px;
+  }
+
+  .technician-attachments > p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 620px) {
+  .technician-header-actions {
+    gap: 6px;
   }
 }

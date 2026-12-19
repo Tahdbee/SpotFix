@@ -201,8 +201,7 @@ export function ComplaintForm({
     <main className="student-dashboard-page complaint-page">
       <header className="student-topbar">
         <Link className="student-brand" href="/" aria-label="SpotFix home">
-            <SpotfixLogo/>
-          <span>SpotFix</span>
+          <SpotfixLogo />
         </Link>
 
         <nav className="student-navigation" aria-label="Reporter navigation">

@@ -1544,8 +1544,7 @@
     grid-row: 1;
   }
 
-  .unit-head-header-actions .student-profile-details,
-  .unit-head-logout {
+  .unit-head-header-actions .student-profile-details {
     display: none;
   }
 
@@ -2062,5 +2061,316 @@
 
   .unit-head-technician-facts {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .unit-head-brand {
+    font-size: 14px;
+  }
+
+  .unit-head-nav-current,
+  .unit-head-nav-link {
+    min-height: 32px;
+    font-size: 13px;
+  }
+
+  .unit-head-nav-current small,
+  .unit-head-nav-link small {
+    font-size: 11px;
+  }
+
+  .unit-head-logout {
+    min-height: 34px;
+    font-size: 13px;
+  }
+
+  .unit-head-eyebrow {
+    font-size: 12px;
+  }
+
+  .unit-head-page-heading > div > p:last-child {
+    font-size: 14px;
+  }
+
+  .unit-head-alert strong {
+    font-size: 13px;
+  }
+
+  .unit-head-alert small {
+    font-size: 12px;
+  }
+
+  .unit-head-search,
+  .unit-head-filter {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .unit-head-search input,
+  .unit-head-filter select {
+    font-size: 13px;
+  }
+
+  .unit-head-reset {
+    font-size: 13px;
+  }
+
+  .unit-head-table th {
+    font-size: 11px;
+  }
+
+  .unit-head-table td {
+    font-size: 13px;
+  }
+
+  .unit-head-ticket-link {
+    font-size: 12px;
+  }
+
+  .unit-head-issue {
+    font-size: 13px;
+  }
+
+  .unit-head-location {
+    font-size: 12px;
+  }
+
+  .unit-head-priority,
+  .unit-head-table .student-status-badge {
+    font-size: 12px;
+  }
+
+  .unit-head-table time {
+    font-size: 12px;
+  }
+
+  .unit-head-status-legend {
+    font-size: 12px;
+  }
+
+  .unit-head-back-link {
+    font-size: 13px;
+  }
+
+  .unit-head-panel h2 {
+    font-size: 15px;
+  }
+
+  .unit-head-description > p,
+  .unit-head-detail-note p {
+    font-size: 14px;
+  }
+
+  .unit-head-detail-note strong {
+    font-size: 13px;
+  }
+
+  .unit-head-facts dt,
+  .unit-head-assignment-fact > span {
+    font-size: 12px;
+  }
+
+  .unit-head-facts dd,
+  .unit-head-assignment-locked {
+    font-size: 13px;
+  }
+
+  .unit-head-assignment-fact > strong {
+    font-size: 14px;
+  }
+
+  .unit-head-assignment-fact .unit-head-priority {
+    font-size: 12px;
+  }
+
+  .unit-head-change-assignment,
+  .unit-head-cancel-assignment {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .unit-head-triage-message {
+    font-size: 12px;
+  }
+
+  .unit-head-save-assignment {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .unit-head-panel-heading > span {
+    font-size: 12px;
+  }
+
+  .unit-head-history-list strong {
+    font-size: 13px;
+  }
+
+  .unit-head-history-list span,
+  .unit-head-history-list time,
+  .unit-head-history-list p,
+  .unit-head-empty-history {
+    font-size: 12px;
+  }
+
+  .unit-head-overview-period {
+    font-size: 12px;
+  }
+
+  .unit-head-stat-card > span:first-child {
+    font-size: 12px;
+  }
+
+  .unit-head-stat-card > small {
+    font-size: 11px;
+  }
+
+  .unit-head-stat-chips span {
+    font-size: 11px;
+  }
+
+  .unit-head-overview-panel-heading h2,
+  .unit-head-attention-panel .unit-head-overview-panel-heading h2 {
+    font-size: 14px;
+  }
+
+  .unit-head-chart-legend > span {
+    font-size: 11px;
+  }
+
+  .unit-head-category-name,
+  .unit-head-category-chart li > strong,
+  .unit-head-workload-chart li > span:first-child,
+  .unit-head-workload-chart li > strong {
+    font-size: 12px;
+  }
+
+  .unit-head-priority-mix h3,
+  .unit-head-priority-mix li {
+    font-size: 12px;
+  }
+
+  .unit-head-attention-panel .unit-head-overview-panel-heading p,
+  .unit-head-attention-panel .unit-head-overview-panel-heading > a {
+    font-size: 12px;
+  }
+
+  .unit-head-attention-ticket,
+  .unit-head-attention-issue strong,
+  .unit-head-attention-age,
+  .unit-head-attention-action {
+    font-size: 12px;
+  }
+
+  .unit-head-attention-issue small {
+    font-size: 11px;
+  }
+
+  .unit-head-overview-empty {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-add,
+  .unit-head-technician-save {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .unit-head-technician-metrics article > span,
+  .unit-head-technician-facts > div > span,
+  .unit-head-technician-categories > span {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-metrics article > small {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-feedback {
+    font-size: 13px;
+  }
+
+  .unit-head-technician-form-panel .unit-head-panel-heading h2,
+  .unit-head-technician-directory-heading h2 {
+    font-size: 15px;
+  }
+
+  .unit-head-technician-form-panel .unit-head-panel-heading p,
+  .unit-head-technician-directory-heading p {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-cancel,
+  .unit-head-technician-actions button,
+  .unit-head-technician-confirm button {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .unit-head-technician-form label {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-form input {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .unit-head-technician-form label > small {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-search {
+    min-height: 42px;
+  }
+
+  .unit-head-technician-search input {
+    font-size: 13px;
+  }
+
+  .unit-head-technician-identity h3 {
+    font-size: 14px;
+  }
+
+  .unit-head-technician-identity a,
+  .unit-head-technician-facts small,
+  .unit-head-technician-categories li,
+  .unit-head-technician-categories p {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-state {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-facts strong {
+    font-size: 13px;
+  }
+
+  .unit-head-technician-confirm p {
+    font-size: 12px;
+  }
+
+  .unit-head-technician-empty strong {
+    font-size: 14px;
+  }
+
+  .unit-head-technician-empty p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .unit-head-topbar {
+    height: auto;
+    min-height: 40px;
+    row-gap: 6px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .unit-head-header-actions {
+    gap: 6px;
   }
 }

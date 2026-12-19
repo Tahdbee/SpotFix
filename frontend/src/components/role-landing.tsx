@@ -11,7 +11,7 @@ export function RoleLanding({ roleLabel }: RoleLandingProps) {
     <main className="role-home">
       <header className="role-home-header">
         <Link className="brand" href="/" aria-label="SpotFix home">
-          <SpotfixLogo/>
+          <SpotfixLogo />
         </Link>
         <LogoutForm buttonClassName="role-logout-button" />
       </header>
