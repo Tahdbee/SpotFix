@@ -38,15 +38,27 @@ export function isUserRole(value: unknown): value is UserRole {
   );
 }
 
+function withVerifiedSsl(connectionString: string) {
+  try {
+    const url = new URL(connectionString);
+    url.searchParams.set("sslmode", "verify-full");
+    url.searchParams.delete("uselibpqcompat");
+    return url.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
 export function getDatabasePool() {
-  const connectionString = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL;
-  if (!connectionString) {
+  const rawConnectionString =
+    process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL;
+  if (!rawConnectionString) {
     throw new Error("DATABASE_URL_POOLED or DATABASE_URL is not configured.");
   }
 
   if (!globalForAuth.spotfixPool) {
     globalForAuth.spotfixPool = new Pool({
-      connectionString,
+      connectionString: withVerifiedSsl(rawConnectionString),
       max: 5,
     });
   }
